@@ -1733,7 +1733,7 @@ class Unit : public WorldObject
         void EngageInCombatWith(Unit* enemy);
         void EngageInCombatWithAggressor(Unit* aggressor);
         void ClearInCombat();
-        void HandleExitCombat(bool pvpCombat = false);
+        void HandleExitCombat(bool customLeash, bool pvpCombat = false);
         virtual uint32 GetPursuit() const { return 15000; }
 
         SpellAuraHolderBounds GetSpellAuraHolderBounds(uint32 spell_id)

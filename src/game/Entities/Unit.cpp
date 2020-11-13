@@ -9352,8 +9352,11 @@ void Unit::ClearInCombat()
     RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_LEAVING_COMBAT_CANCELS);
 }
 
-void Unit::HandleExitCombat(bool pvpCombat)
+void Unit::HandleExitCombat(bool customLeash, bool pvpCombat)
 {
+    if (customLeash && AI())
+        AI()->OnLeash();
+
     const bool exitingCombat = m_exitingCombat;
     m_exitingCombat = true;
 
@@ -9370,7 +9373,7 @@ void Unit::HandleExitCombat(bool pvpCombat)
 
     m_exitingCombat = exitingCombat;
 
-    CallForAllControlledUnits([](Unit* unit) { unit->HandleExitCombat(); }, CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM | CONTROLLED_TOTEMS);
+    CallForAllControlledUnits([customLeash, pvpCombat](Unit* unit) { unit->HandleExitCombat(customLeash, pvpCombat); }, CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM | CONTROLLED_TOTEMS);
 }
 
 float Unit::ModifyHealth(float dVal)
