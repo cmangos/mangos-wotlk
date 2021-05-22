@@ -520,8 +520,8 @@ void BattleGroundAV::ProcessPlayerDestroyedPoint(AVNodeIds node)
     PvpTeamIndex otherTeamIdx = GetOtherTeamIndex(ownerTeamIdx);
     Team ownerTeam = GetTeamIdByTeamIndex(ownerTeamIdx);
 
-    bool isTower = m_nodes[node].graveyardId == 0;
-    uint32 newState = 0;
+    bool isTower = !m_nodes[node].graveyardId;
+    uint32 newState = ownerTeam == ALLIANCE ? avNodeWorldStates[node].worldStateAlly : avNodeWorldStates[node].worldStateHorde;
 
     // despawn banner
     DestroyNode(node);
@@ -621,7 +621,7 @@ bool BattleGroundAV::CanPlayerDoMineQuest(uint32 goEntry, Team team)
 void BattleGroundAV::PopulateNode(AVNodeIds node)
 {
     PvpTeamIndex teamIdx = m_nodes[node].owner;
-    bool isTower = m_nodes[node].graveyardId;
+    bool isTower = !m_nodes[node].graveyardId;
 
     if (!isTower && teamIdx != TEAM_INDEX_NEUTRAL)
     {
@@ -695,7 +695,7 @@ void BattleGroundAV::ProcessPlayerDefendsPoint(Player* player, AVNodeIds node)
         return;
     }
 
-    bool isTower = m_nodes[node].graveyardId;
+    bool isTower = !m_nodes[node].graveyardId;
 
     uint32 newState  = teamIdx == TEAM_INDEX_ALLIANCE ? avNodeWorldStates[node].worldStateAlly : avNodeWorldStates[node].worldStateHorde;
 
@@ -732,7 +732,7 @@ void BattleGroundAV::ProcessPlayerAssaultsPoint(Player* player, AVNodeIds node)
     if (m_nodes[node].owner == teamIdx || teamIdx == m_nodes[node].totalOwner)
         return;
 
-    bool isTower = m_nodes[node].graveyardId;
+    bool isTower = !m_nodes[node].graveyardId;
 
     uint32 newState     = teamIdx == TEAM_INDEX_ALLIANCE ? avNodeWorldStates[node].worldStateAllyGrey : avNodeWorldStates[node].worldStateHordeGrey;
     uint32 scoreType    = isTower ? SCORE_TOWERS_ASSAULTED : SCORE_GRAVEYARDS_ASSAULTED;
@@ -777,7 +777,11 @@ void BattleGroundAV::ProcessPlayerAssaultsPoint(Player* player, AVNodeIds node)
 // Update node world state
 void BattleGroundAV::UpdateNodeWorldState(AVNodeIds node, uint32 newState)
 {
-    GetBgMap()->GetVariableManager().SetVariable(m_nodes[node].worldState, WORLD_STATE_REMOVE);
+    if (m_nodes[node].prevOwner == TEAM_INDEX_NEUTRAL)      // currently only snowfall is supported as neutral node
+        GetBgMap()->GetVariableManager().SetVariable(BG_AV_STATE_GY_SNOWFALL_N, WORLD_STATE_REMOVE);
+    else
+        GetBgMap()->GetVariableManager().SetVariable(m_nodes[node].worldState, WORLD_STATE_REMOVE);
+
     m_nodes[node].worldState = newState;
     GetBgMap()->GetVariableManager().SetVariable(m_nodes[node].worldState, WORLD_STATE_ADD);
 }
@@ -922,6 +926,7 @@ void BattleGroundAV::Reset()
 
         m_enemyTowersDestroyed[i] = 0;
         m_homeTowersControlled[i] = BG_AV_MAX_TOWERS_PER_TEAM;
+        m_activeEvents[BG_AV_NODE_CAPTAIN_DEAD_A + i] = BG_EVENT_NONE;
     }
 
     // initialize mine variables and active events
@@ -941,7 +946,7 @@ void BattleGroundAV::Reset()
     m_activeEvents[BG_AV_BOSS_A] = 0;
     m_activeEvents[BG_AV_BOSS_H] = 0;
 
-    for (uint8 i = 0; i < BG_AV_MAX_NODES; ++i)  // towers
+    for (uint8 i = BG_AV_NODE_DUNBALDAR_SOUTH; i < BG_AV_MAX_NODES; ++i)  // towers
         m_activeEvents[BG_AV_MARSHAL_A_SOUTH + i - BG_AV_NODE_DUNBALDAR_SOUTH] = 0;
 
     // initialize all nodes
