@@ -2355,6 +2355,7 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (23333,'spell_flag_aura_bg'),
 (23335,'spell_flag_aura_bg'),
+(29519,'spell_flag_aura_bg'),
 (34976,'spell_flag_aura_bg'),
 -- WSG
 (61265,'spell_flag_click_bg'),
