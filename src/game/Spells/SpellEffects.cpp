@@ -7058,6 +7058,8 @@ void Spell::EffectTameCreature(SpellEffectIndex /*eff_idx*/)
     uint32 level = (cLevel + 5) < plLevel ? (plLevel - 5) : cLevel;
     pet->SetCanModifyStats(true);
     pet->InitStatsForLevel(level);
+    // this enables pet details window (Shift+P)
+    pet->InitPetCreateSpells();
     pet->InitLevelupSpellsForLevel();
     pet->InitTalentForLevel();
 
@@ -7077,9 +7079,6 @@ void Spell::EffectTameCreature(SpellEffectIndex /*eff_idx*/)
 
     // visual effect for levelup
     pet->SetUInt32Value(UNIT_FIELD_LEVEL, level);
-
-    // this enables pet details window (Shift+P)
-    pet->InitPetCreateSpells();
 
     // this add pet auras
     pet->LearnPetPassives();
