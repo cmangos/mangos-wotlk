@@ -1689,6 +1689,7 @@ void GameObject::Use(Unit* user, SpellEntry const* spellInfo)
             std::set<uint32> confirmedGoCasts =
             {
                 6636,
+                8733,
                 24425,
                 47680
             };
