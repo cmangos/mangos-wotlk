@@ -1236,6 +1236,7 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (64221,'spell_dnddefend'),
 (64222,'spell_dnddefend'),
 (64223,'spell_dnddefend'),
+(64224,'spell_stone_grip_absorb'),
 (64234,'spell_gravity_bomb'),
 (64235,'spell_void_zone_xt'),
 (64373,'spell_armistice'),
