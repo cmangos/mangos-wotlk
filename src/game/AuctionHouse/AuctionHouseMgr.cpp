@@ -939,7 +939,10 @@ void WorldSession::BuildListAuctionItems(std::vector<AuctionEntry*> const& aucti
             if (quality != 0xffffffff && proto->Quality < quality)
                 continue;
 
-            if (levelmin != 0x00 && (proto->RequiredLevel < levelmin || (levelmax != 0x00 && proto->RequiredLevel > levelmax)))
+            if (levelmin != 0x00 && proto->RequiredLevel < levelmin)
+                continue;
+
+            if (levelmax != 0x00 && proto->RequiredLevel > levelmax)
                 continue;
 
             if (usable != 0x00)
