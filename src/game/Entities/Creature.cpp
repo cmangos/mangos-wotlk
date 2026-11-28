@@ -150,7 +150,7 @@ Creature::Creature(CreatureSubtype subtype) : Unit(),
     m_settings(this),
     m_countSpawns(false),
     m_creatureGroup(nullptr), m_imposedCooldown(false), m_delayedPetSpells(false), m_delayedBoardingSpell(0), m_delayedBoardingSeat(-1),
-    m_healthMultiplier(1.f), m_damageMultiplier(1.f), m_baseAP(0), m_baseRAP(0),
+    m_healthMultiplier(1.f), m_fixedMaxHealth(false), m_damageMultiplier(1.f), m_baseAP(0), m_baseRAP(0),
     m_creatureInfo(nullptr), m_mountInfo(nullptr),
     m_combatOnlyStealth(false)
 {
@@ -1558,11 +1558,19 @@ void Creature::SelectLevel(uint32 forcedLevel /*= USE_DEFAULT_DATABASE_LEVEL*/)
     m_damageMultiplier = damageMulti;
     SetModifierValue(UnitMods(UNIT_MOD_MANA + (int)GetPowerType()), TOTAL_PCT, powerMultiplier);
 
+    m_fixedMaxHealth = false;                               // max health is always calculated here
     UpdateAllStats();
 
     SetHealth(GetMaxHealth());
     for (int i = POWER_MANA; i <= POWER_HAPPINESS; ++i)
         SetPower(Powers(i), GetMaxPower(Powers(i)));
+}
+
+void Creature::SetFixedMaxHealth(uint32 maxHealth)
+{
+    m_fixedMaxHealth = true;
+    SetMaxHealth(maxHealth);
+    SetHealth(maxHealth);
 }
 
 float Creature::_GetHealthMod(int32 Rank)

@@ -76,6 +76,11 @@ UPDATE spell_template SET EffectRadiusIndex1=14 WHERE id IN(30632); -- Warning s
 
 ALTER TABLE `spell_template` ADD COLUMN `AttributesServerside` int(11) unsigned NOT NULL DEFAULT '0';
 
+-- what the base points of each effect stand for (enum SpellEffectBasePointsAffect)
+ALTER TABLE `spell_template` ADD COLUMN `EffectMiscServerside1` int(11) unsigned NOT NULL DEFAULT '0' AFTER `AttributesServerside`;
+ALTER TABLE `spell_template` ADD COLUMN `EffectMiscServerside2` int(11) unsigned NOT NULL DEFAULT '0' AFTER `EffectMiscServerside1`;
+ALTER TABLE `spell_template` ADD COLUMN `EffectMiscServerside3` int(11) unsigned NOT NULL DEFAULT '0' AFTER `EffectMiscServerside2`;
+
 -- all spells with Cannot stealth or turn invisible in tooltip
 UPDATE `spell_template` SET `AttributesServerside`=AttributesServerside|1 WHERE `id` IN(770,778,9749,9806,9907,9991,13424,13752,16857,17390,17391,17392,26993,27011);
 

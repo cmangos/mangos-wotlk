@@ -1902,6 +1902,7 @@ struct SpellEntry
         // custom
         uint32    IsServerSide;                             // 237
         uint32    AttributesServerside;                     // 238
+        uint32    EffectMiscServerside[MAX_EFFECT_INDEX];   // 239-241 SpellEffectBasePointsAffect
 
         // helpers
         int32 CalculateSimpleValue(SpellEffectIndex eff) const { return EffectBasePoints[eff] + int32(1); }

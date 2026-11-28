@@ -1055,6 +1055,9 @@ float Creature::GetConditionalTotalPhysicalDamageModifier(WeaponAttackType attTy
 
 void Creature::UpdateMaxHealth()
 {
+    if (m_fixedMaxHealth)                                   // kept as set by SetFixedMaxHealth
+        return;
+
     UnitMods unitMod = UNIT_MOD_HEALTH;
 
     float value = GetModifierValue(unitMod, BASE_VALUE) + GetCreateHealth();
