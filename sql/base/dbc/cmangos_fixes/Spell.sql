@@ -81,6 +81,9 @@ ALTER TABLE `spell_template` ADD COLUMN `EffectMiscServerside1` int(11) unsigned
 ALTER TABLE `spell_template` ADD COLUMN `EffectMiscServerside2` int(11) unsigned NOT NULL DEFAULT '0' AFTER `EffectMiscServerside1`;
 ALTER TABLE `spell_template` ADD COLUMN `EffectMiscServerside3` int(11) unsigned NOT NULL DEFAULT '0' AFTER `EffectMiscServerside2`;
 
+-- summons of property 121 with base points (battle standards, wards, npc totems, Anti-Magic Zone): the base points are the health of the summon
+UPDATE `spell_template` SET `EffectMiscServerside1`=1 WHERE `Id` IN(8832,11086,12506,15869,23034,23035,23538,23539,24262,32194,32764,34980,38780,43302,47131,51052,57532); -- BASE_POINTS_AFFECT_HEALTH
+
 -- all spells with Cannot stealth or turn invisible in tooltip
 UPDATE `spell_template` SET `AttributesServerside`=AttributesServerside|1 WHERE `id` IN(770,778,9749,9806,9907,9991,13424,13752,16857,17390,17391,17392,26993,27011);
 
