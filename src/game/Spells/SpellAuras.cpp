@@ -585,6 +585,22 @@ void AreaAura::Update(uint32 diff)
                 owner = caster;
             UnitList targets;
 
+            // the pet and the controllable guardians (treants, spirit wolves...) of a player share its group
+            auto addGroupPets = [&](Player* member, bool ignorePhase)
+            {
+                // the units of a member on another map belong to another map thread
+                if (!caster->IsInMapIgnorePhase(member))
+                    return;
+                Pet* pet = member->GetPet();
+                if (pet && pet->IsAlive() && caster->IsWithinDistInMap(pet, m_radius, true, ignorePhase))
+                    targets.push_back(pet);
+                member->CallForAllControlledUnits([&](Unit* guardian)
+                {
+                    if (guardian != pet && static_cast<Pet*>(guardian)->IsControllableGuardian() && guardian->IsAlive() && caster->IsWithinDistInMap(guardian, m_radius, true, ignorePhase))
+                        targets.push_back(guardian);
+                }, CONTROLLED_GUARDIANS);
+            };
+
             switch (m_areaAuraType) // TODO: Unify with SetTargetMap
             {
                 case AREA_AURA_PARTY:
@@ -606,9 +622,7 @@ void AreaAura::Update(uint32 diff)
                                 {
                                     if (caster->IsWithinDistInMap(Target, m_radius, true, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
                                         targets.push_back(Target);
-                                    Pet* pet = Target->GetPet();
-                                    if (pet && pet->IsAlive() && caster->IsWithinDistInMap(pet, m_radius, true, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
-                                        targets.push_back(pet);
+                                    addGroupPets(Target, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT));
                                 }
                             }
                             break;
@@ -633,10 +647,15 @@ void AreaAura::Update(uint32 diff)
                     // add owner
                     if (owner != caster && caster->IsWithinDistInMap(owner, m_radius, true, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
                         targets.push_back(owner);
-                    // add caster's pet
-                    Unit* pet = caster->GetPet();
-                    if (pet && caster->IsWithinDistInMap(pet, m_radius, true, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
-                        targets.push_back(pet);
+                    // add the pets of a player owner, else the caster's pet
+                    if (owner->IsPlayer())
+                        addGroupPets(static_cast<Player*>(owner), GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT));
+                    else
+                    {
+                        Unit* pet = caster->GetPet();
+                        if (pet && caster->IsWithinDistInMap(pet, m_radius, true, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
+                            targets.push_back(pet);
+                    }
 
                     break;
                 }
@@ -656,9 +675,7 @@ void AreaAura::Update(uint32 diff)
                             {
                                 if (caster->IsWithinDistInMap(Target, m_radius))
                                     targets.push_back(Target);
-                                Pet* pet = Target->GetPet();
-                                if (pet && pet->IsAlive() && caster->IsWithinDistInMap(pet, m_radius))
-                                    targets.push_back(pet);
+                                addGroupPets(Target, false);
                             }
                         }
                     }
@@ -667,10 +684,15 @@ void AreaAura::Update(uint32 diff)
                         // add owner
                         if (owner != caster && caster->IsWithinDistInMap(owner, m_radius))
                             targets.push_back(owner);
-                        // add caster's pet
-                        Unit* pet = caster->GetPet();
-                        if (pet && caster->IsWithinDistInMap(pet, m_radius))
-                            targets.push_back(pet);
+                        // add the pets of a player owner, else the caster's pet
+                        if (owner->IsPlayer())
+                            addGroupPets(static_cast<Player*>(owner), false);
+                        else
+                        {
+                            Unit* pet = caster->GetPet();
+                            if (pet && caster->IsWithinDistInMap(pet, m_radius))
+                                targets.push_back(pet);
+                        }
                     }
                     break;
                 }
@@ -850,7 +872,7 @@ void AreaAura::Update(uint32 diff)
                     if (!checkTarget || !pGroup->SameSubGroup(check, checkTarget))
                         target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
                 }
-                else
+                else if (!check || check != target->GetBeneficiaryPlayer()) // without a group, only the units of one player share it
                     target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
             }
         }
@@ -868,7 +890,7 @@ void AreaAura::Update(uint32 diff)
                     if (!checkTarget || !checkTarget->GetGroup() || checkTarget->GetGroup()->GetId() != pGroup->GetId())
                         target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
                 }
-                else
+                else if (!check || check != target->GetBeneficiaryPlayer()) // without a group, only the units of one player share it
                     target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
             }
         }
