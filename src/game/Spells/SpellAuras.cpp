@@ -9842,7 +9842,8 @@ void SpellAuraHolder::_AddSpellAuraHolder()
     uint8 flags = 0;
     for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
     {
-        if (m_auras[i])
+        // an enemy area aura does nothing on its own caster, the client gets no effect bit for it
+        if (m_auras[i] && !(m_spellProto->Effect[i] == SPELL_EFFECT_APPLY_AREA_AURA_ENEMY && GetCasterGuid() == GetTarget()->GetObjectGuid()))
             flags |= (1 << i);
     }
     flags |= ((GetCasterGuid() == GetTarget()->GetObjectGuid()) ? AFLAG_NOT_CASTER : AFLAG_NONE) | ((GetSpellMaxDuration(m_spellProto) > 0) ? AFLAG_DURATION : AFLAG_NONE) | (IsPositive() ? AFLAG_POSITIVE : AFLAG_NEGATIVE);
