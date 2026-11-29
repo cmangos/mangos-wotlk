@@ -5700,7 +5700,13 @@ void Spell::EffectSummonType(SpellEffectIndex eff_idx)
     else if (summon_prop->Title != UNITNAME_SUMMON_TITLE_NONE && summon_prop->Group != SUMMON_PROP_GROUP_WILD) // use invoker level for other cases than wild
     {
         if (CreatureInfo const* cInfo = ObjectMgr::GetCreatureTemplate(m_spellInfo->EffectMiscValue[eff_idx]))
-            creatureLevel = std::max(std::min(petInvoker->GetLevel(), cInfo->MaxLevel), cInfo->MinLevel);
+        {
+            // a creature gives its own level, other invokers a level within the template range
+            if (petInvoker->IsCreature())
+                creatureLevel = std::min(petInvoker->GetLevel(), uint32(DEFAULT_MAX_CREATURE_LEVEL));
+            else
+                creatureLevel = std::max(std::min(petInvoker->GetLevel(), cInfo->MaxLevel), cInfo->MinLevel);
+        }
         else
         {
             sLog.outError("Spell Effect EFFECT_SUMMON (%u) - no creature template found for summoned NPC %u (spell id %u, effIndex %u)", m_spellInfo->Effect[eff_idx], m_spellInfo->EffectMiscValue[eff_idx], m_spellInfo->Id, eff_idx);
@@ -5708,18 +5714,6 @@ void Spell::EffectSummonType(SpellEffectIndex eff_idx)
         }
     }
 
-    if (!petInvoker->IsPlayer())
-    {
-        // If EffectMultipleValue <= 0, pets have their calculated level modified by EffectMultipleValue
-        if (m_spellInfo->EffectMultipleValue[eff_idx] <= 0) // TODO: Check if instead of using level variable, should not use 0 in this check
-        {
-            uint32 resultLevel = std::max(creatureLevel + m_spellInfo->EffectMultipleValue[eff_idx], 0.0f);
-
-            // Result level should be a valid level for creatures
-            if (resultLevel > 0 && resultLevel <= DEFAULT_MAX_CREATURE_LEVEL)
-                creatureLevel = resultLevel;
-        }
-	}
     // engineering trinkets do not scale with skill in wotlk
 
     CreatureSummonPositions summonPositions;
