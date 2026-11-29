@@ -5697,7 +5697,7 @@ void Spell::EffectSummonType(SpellEffectIndex eff_idx)
             return;
         }
     }
-    else if (summon_prop->Title != UNITNAME_SUMMON_TITLE_NONE && summon_prop->Group != SUMMON_PROP_GROUP_WILD) // use invoker level for other cases than wild
+    else if ((summon_prop->Title != UNITNAME_SUMMON_TITLE_NONE && summon_prop->Group != SUMMON_PROP_GROUP_WILD) || summon_prop->Group == SUMMON_PROP_GROUP_FRIENDLY) // use invoker level for friendly summons and for titled summons that are not wild
     {
         if (CreatureInfo const* cInfo = ObjectMgr::GetCreatureTemplate(m_spellInfo->EffectMiscValue[eff_idx]))
         {
