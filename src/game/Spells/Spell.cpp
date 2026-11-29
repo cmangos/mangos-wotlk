@@ -2670,7 +2670,10 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, bool targ
             if (caster->GetTypeId() == TYPEID_UNIT && ((Creature*)caster)->IsTemporarySummon())
                 tempUnitList.push_back(((Creature*)caster)->GetSpawner());
             else if (caster->GetTypeId() == TYPEID_GAMEOBJECT && !((GameObject*)caster)->HasStaticDBSpawnData())
-                tempUnitList.push_back(((GameObject*)caster)->GetOwner());
+            {
+                if (Unit* owner = ((GameObject*)caster)->GetOwner())
+                    tempUnitList.push_back(owner);
+            }
             else
                 sLog.outError("SPELL: Spell ID %u with target ID %u was used by non temporary summon object %s.", m_spellInfo->Id, targetMode, caster->GetGuidStr().c_str());
             break;
