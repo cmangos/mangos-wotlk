@@ -87,6 +87,9 @@ UPDATE `spell_template` SET `EffectMiscServerside1`=1 WHERE `Id` IN(8832,11086,1
 -- Darion's Anti-Magic Zone (summon property 647): the base points are the health of the summon
 UPDATE `spell_template` SET `EffectMiscServerside1`=1 WHERE `Id`=52893; -- BASE_POINTS_AFFECT_HEALTH
 
+-- Inferno, Curse of Doom Effect, The Etymidian's Call: the base points are a creature level
+UPDATE `spell_template` SET `EffectMiscServerside1`=5 WHERE `Id` IN(1122,18662,52066); -- BASE_POINTS_AFFECT_CREATURE_LEVEL
+
 -- all spells with Cannot stealth or turn invisible in tooltip
 UPDATE `spell_template` SET `AttributesServerside`=AttributesServerside|1 WHERE `id` IN(770,778,9749,9806,9907,9991,13424,13752,16857,17390,17391,17392,26993,27011);
 

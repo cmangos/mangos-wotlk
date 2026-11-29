@@ -5627,61 +5627,47 @@ void Spell::EffectSummonType(SpellEffectIndex eff_idx)
         responsibleCaster = ((GameObject*)realCaster)->GetOwner();
 
     // Enumerated Strings enum Unk 240
-    uint32 health = 0; // totems have HP in base points
+    // what the base points stand for: set in spell_template, else guessed from the summon properties
+    uint32 basePointsAffect = m_spellInfo->EffectMiscServerside[eff_idx];
+    if (basePointsAffect == BASE_POINTS_AFFECT_NONE)
+    {
+        Item* castItem = GetCastItem();
+        ItemPrototype const* proto = castItem ? castItem->GetProto() : nullptr;
+        bool engineeringTrinket = proto && proto->RequiredSkill == SKILL_ENGINEERING && proto->InventoryType == INVTYPE_TRINKET;
+
+        if (summon_prop->Title == UNITNAME_SUMMON_TITLE_TOTEM)
+            basePointsAffect = BASE_POINTS_AFFECT_HEALTH;
+        else if (summon_prop->Group == SUMMON_PROP_GROUP_VEHICLE || summon_prop->Group == SUMMON_PROP_GROUP_UNCONTROLLABLE_VEHICLE)
+            basePointsAffect = damage >= 0 && damage < MAX_VEHICLE_SEAT ? BASE_POINTS_AFFECT_SEAT_NUMBER : BASE_POINTS_AFFECT_RIDE_SPELL;
+        // a number of units, but one unit for controllable summons, critters and engineering trinkets
+        else if (summon_prop->Group != SUMMON_PROP_GROUP_CONTROLLABLE && summon_prop->Slot != SUMMON_PROP_SLOT_CRITTER && !engineeringTrinket)
+            basePointsAffect = BASE_POINTS_AFFECT_NUM_UNITS_MIN_ONE;
+    }
+
+    uint32 health = 0;
     uint32 numUnits = 1;
     uint32 seatNumber = 0;
     uint32 rideSpell = 0;
     uint32 creatureLevel = 0;
-    uint32 unk = 0; // no idea what it means, but 4000-25000 cant be right for summon count
-    if (m_spellInfo->EffectMiscServerside[eff_idx] == BASE_POINTS_AFFECT_HEALTH || summon_prop->Title == UNITNAME_SUMMON_TITLE_TOTEM)
+    switch (basePointsAffect)
     {
-        health = damage;
-    }
-    else
-    {
-        switch (summon_prop->Group)
-        {
-            case SUMMON_PROP_GROUP_CONTROLLABLE:
-                unk = damage;
-                break;
-            case SUMMON_PROP_GROUP_VEHICLE:
-            case SUMMON_PROP_GROUP_UNCONTROLLABLE_VEHICLE:
-                switch (m_spellInfo->Id)
-                {
-                    case 52066:
-                        creatureLevel = damage;
-                        break;
-                    default:
-                        // should be specified as enum but oh well for now
-                        if (damage >= 0 && damage < MAX_VEHICLE_SEAT)
-                            seatNumber = damage;
-                        else
-                            rideSpell = damage;
-                        break;
-                }
-                break;
-            default:
-                if (m_spellInfo->Id == 18662 || m_spellInfo->Id == 1122)
-                    creatureLevel = damage;
-                else
-                    numUnits = damage > 0 ? damage : 1; // old code
-                break;
-        }
-    }
-
-    // basepoints of SUMMON_PROP_GROUP_VEHICLE is often a spellId, set amount to 1
-    if (summon_prop->Group == SUMMON_PROP_GROUP_VEHICLE || summon_prop->Group == SUMMON_PROP_GROUP_UNCONTROLLABLE_VEHICLE || summon_prop->Group == SUMMON_PROP_GROUP_CONTROLLABLE)
-        numUnits = 1;
-
-    // basepoints of summoned critters are unk - set amount to 1
-    if (summon_prop->Slot == SUMMON_PROP_SLOT_CRITTER)
-        numUnits = 1;
-
-    if (Item* castItem = GetCastItem())
-    {
-        ItemPrototype const* proto = castItem->GetProto();
-        if (proto && proto->RequiredSkill == SKILL_ENGINEERING && proto->InventoryType == INVTYPE_TRINKET)
-            numUnits = 1;
+        case BASE_POINTS_AFFECT_HEALTH:
+            health = damage;
+            break;
+        case BASE_POINTS_AFFECT_NUM_UNITS_MIN_ONE:
+            numUnits = damage > 0 ? damage : 1;
+            break;
+        case BASE_POINTS_AFFECT_SEAT_NUMBER:
+            seatNumber = damage;
+            break;
+        case BASE_POINTS_AFFECT_RIDE_SPELL:
+            rideSpell = damage;
+            break;
+        case BASE_POINTS_AFFECT_CREATURE_LEVEL:             // the summoner's level below can replace it
+            creatureLevel = damage;
+            break;
+        default:
+            break;
     }
 
     // Expected Level
