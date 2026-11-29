@@ -8723,6 +8723,28 @@ void Spell::FillRaidOrPartyTargets(UnitList& targetUnitMap, Unit* member, Unit* 
     Player* pMember = member->GetBeneficiaryPlayer();
     Group* pGroup = pMember ? pMember->GetGroup() : nullptr;
 
+    // the pet and the controllable guardians (treants, spirit wolves...) of a unit share its group
+    auto addPets = [&](Unit* owner)
+    {
+        // the units of a member on another map belong to another map thread
+        if (!center->IsInMapIgnorePhase(owner))
+            return;
+        auto addPet = [&](Unit* unit)
+        {
+            if ((unit == center || center->IsWithinDistInMap(unit, radius)) &&
+                    (withcaster || unit != m_caster))
+                targetUnitMap.push_back(unit);
+        };
+        Pet* pet = owner->GetPet();
+        if (pet)
+            addPet(pet);
+        owner->CallForAllControlledUnits([&](Unit* guardian)
+        {
+            if (guardian != pet && static_cast<Pet*>(guardian)->IsControllableGuardian())
+                addPet(guardian);
+        }, CONTROLLED_GUARDIANS);
+    };
+
     if (pGroup)
     {
         uint8 subgroup = pMember->GetSubGroup();
@@ -8740,10 +8762,7 @@ void Spell::FillRaidOrPartyTargets(UnitList& targetUnitMap, Unit* member, Unit* 
                     targetUnitMap.push_back(Target);
 
                 if (withPets)
-                    if (Pet* pet = Target->GetPet())
-                        if ((pet == center || center->IsWithinDistInMap(pet, radius)) &&
-                                (withcaster || pet != m_caster))
-                            targetUnitMap.push_back(pet);
+                    addPets(Target);
             }
         }
     }
@@ -8755,10 +8774,7 @@ void Spell::FillRaidOrPartyTargets(UnitList& targetUnitMap, Unit* member, Unit* 
             targetUnitMap.push_back(ownerOrSelf);
 
         if (withPets)
-            if (Pet* pet = ownerOrSelf->GetPet())
-                if ((pet == center || center->IsWithinDistInMap(pet, radius)) &&
-                        (withcaster || pet != m_caster))
-                    targetUnitMap.push_back(pet);
+            addPets(ownerOrSelf);
     }
 }
 
