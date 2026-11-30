@@ -618,7 +618,10 @@ void AreaAura::Update(uint32 diff)
                             for (GroupReference* itr = pGroup->GetFirstMember(); itr != nullptr; itr = itr->next())
                             {
                                 Player* Target = itr->getSource();
-                                if (Target && Target->IsAlive() && Target->GetSubGroup() == subgroup && caster->CanAssistSpell(Target, GetSpellProto()))
+                                // the units of a member on another map belong to another map thread
+                                if (!Target || !caster->IsInMapIgnorePhase(Target))
+                                    continue;
+                                if (Target->IsAlive() && Target->GetSubGroup() == subgroup && caster->CanAssistSpell(Target, GetSpellProto()))
                                 {
                                     if (caster->IsWithinDistInMap(Target, m_radius, true, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
                                         targets.push_back(Target);
@@ -671,7 +674,10 @@ void AreaAura::Update(uint32 diff)
                         for (GroupReference* itr = pGroup->GetFirstMember(); itr != nullptr; itr = itr->next())
                         {
                             Player* Target = itr->getSource();
-                            if (Target && Target->IsAlive() && caster->CanAssistSpell(Target, GetSpellProto()))
+                            // the units of a member on another map belong to another map thread
+                            if (!Target || !caster->IsInMapIgnorePhase(Target))
+                                continue;
+                            if (Target->IsAlive() && caster->CanAssistSpell(Target, GetSpellProto()))
                             {
                                 if (caster->IsWithinDistInMap(Target, m_radius))
                                     targets.push_back(Target);

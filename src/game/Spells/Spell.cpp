@@ -2860,8 +2860,12 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, bool targ
                     if (groupTarget == target || groupTarget == pTarget)
                         continue;
 
+                    // the units of a member on another map belong to another map thread
+                    if (!groupTarget || !m_caster->IsInMapIgnorePhase(groupTarget))
+                        continue;
+
                     // CanAssist check duel and controlled by enemy
-                    if (groupTarget && groupTarget->GetSubGroup() == subgroup && m_caster->CanAssistSpell(groupTarget, m_spellInfo))
+                    if (groupTarget->GetSubGroup() == subgroup && m_caster->CanAssistSpell(groupTarget, m_spellInfo))
                     {
                         if (pTarget->IsWithinDistInMap(groupTarget, radius))
                             tempUnitList.push_back(groupTarget);
@@ -8753,8 +8757,12 @@ void Spell::FillRaidOrPartyTargets(UnitList& targetUnitMap, Unit* member, Unit* 
         {
             Player* Target = itr->getSource();
 
+            // the units of a member on another map belong to another map thread
+            if (!Target || !center->IsInMapIgnorePhase(Target))
+                continue;
+
             // CanAssist check duel and controlled by enemy
-            if (Target && (raid || subgroup == Target->GetSubGroup())
+            if ((raid || subgroup == Target->GetSubGroup())
                     && m_caster->CanAssistSpell(Target, m_spellInfo))
             {
                 if ((Target == center || center->IsWithinDistInMap(Target, radius)) &&
