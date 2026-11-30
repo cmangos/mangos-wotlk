@@ -2845,6 +2845,7 @@ class Unit : public WorldObject
     private:
         void CleanupDeletedAuras();
         void UpdateSplineMovement(uint32 t_diff);
+        void RelocateOnMap(Position const& pos);
 
         // player or player's pet
         float GetCombatRatingReduction(CombatRating cr) const;
@@ -2867,6 +2868,7 @@ class Unit : public WorldObject
         Position m_last_notified_position;
         BasicEvent* m_AINotifyEvent;
         ShortTimeTracker m_movesplineTimer;
+        bool m_needsMapRelocation = false;                  // position set in place, given to the map at the next update
         bool m_hasPeriodicAura;
 
         Diminishing m_Diminishing;
