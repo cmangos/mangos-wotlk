@@ -782,7 +782,17 @@ void WorldSession::HandleMoveRootAck(WorldPacket& recv_data)
     }
 
     if (!ProcessMovementInfo(movementInfo, mover, _player, recv_data))
+    {
+        // a refused move still answers the order: the root flag alone follows the root state of the server
+        if (mover->IsImmobilizedState())
+        {
+            mover->m_movementInfo.RemoveMovementFlag(movementFlagsMask);
+            mover->m_movementInfo.AddMovementFlag(MOVEFLAG_ROOT);
+        }
+        else
+            mover->m_movementInfo.RemoveMovementFlag(MOVEFLAG_ROOT);
         return;
+    }
 
     if (_player->IsExpectingChangeTransport())
         return;
