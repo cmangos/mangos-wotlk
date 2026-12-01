@@ -322,16 +322,16 @@ enum SpellAttributesServerside
 };
 
 // spell_template.EffectMiscServerside1-3: what the base points of the effect stand for, set per effect on summon spells
-enum SpellEffectBasePointsAffect
+enum class SpellEffectBasePointsAffect : uint32
 {
-    BASE_POINTS_AFFECT_NONE                     = 0,
-    BASE_POINTS_AFFECT_HEALTH                   = 1,
-    BASE_POINTS_AFFECT_NUM_UNITS_MIN_ONE        = 2,        // Num Units (Minimum 1)
-    BASE_POINTS_AFFECT_SEAT_NUMBER              = 3,
-    BASE_POINTS_AFFECT_RIDE_SPELL               = 4,
-    BASE_POINTS_AFFECT_CREATURE_LEVEL           = 5,
-    BASE_POINTS_AFFECT_MAX_SUMMONS              = 6,        // Max Summons (Totem Slot)
-    BASE_POINTS_AFFECT_NUM_UNITS_FAIL_BELOW_ONE = 7,        // Num Units (fail if less than 1)
+    NONE                     = 0,        // guessed from the summon properties
+    HEALTH                   = 1,        // tbc, wotlk
+    NUM_UNITS_MIN_ONE        = 2,        // tbc, wotlk - Num Units (Minimum 1)
+    SEAT_NUMBER              = 3,        // wotlk
+    RIDE_SPELL               = 4,        // wotlk
+    CREATURE_LEVEL           = 5,        // wotlk
+    MAX_SUMMONS              = 6,        // NYI - Max Summons (Totem Slot)
+    NUM_UNITS_FAIL_BELOW_ONE = 7,        // NYI - Num Units (fail if less than 1)
 };
 
 enum SpellCastResult : uint32
