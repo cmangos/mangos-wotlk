@@ -2467,6 +2467,8 @@ class Unit : public WorldObject
         void StopMoving(bool forceSendStop = false);
         void UpdateMoving(); // special vehicle update movement case - confirmed after CMSG_DISMISS_CONTROLLED_VEHICLE
         void InterruptMoving(bool forceSendStop = false);
+        // The client that moved the unit has stopped it on its side: its moves, turns and fall end, a server spline keeps its move
+        void ApplyClientStop();
 
         ///----------Various crowd control methods-----------------
         inline bool IsCrowdControlled() const { return HasFlag(UNIT_FIELD_FLAGS, (UNIT_FLAG_CONFUSED | UNIT_FLAG_FLEEING | UNIT_FLAG_STUNNED)); }
