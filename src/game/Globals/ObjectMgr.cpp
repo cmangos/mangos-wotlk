@@ -2887,9 +2887,9 @@ void ObjectMgr::LoadGameObjectTemplateAddons()
 
 		GameObjectTemplateAddon& gameObjectAddon = m_gameobjectAddonTemplates[entry];
 
-		for (uint32 i = 1; i < gameObjectAddon.artKits.size(); ++i)
+        for (uint32 i = 0; i < gameObjectAddon.artKits.size(); ++i)
 		{
-			uint32 artKitID = fields[i].GetUInt32();
+            uint32 artKitID = fields[i + 1].GetUInt32();
 			if (!artKitID)
 				continue;
 
