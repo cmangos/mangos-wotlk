@@ -570,6 +570,8 @@ class Spell
 
         SpellCastResult CheckItems();
         SpellCastResult CheckRange(bool strict);
+        // range check of the spell against a unit target, also usable before the spell exists
+        static SpellCastResult CheckTargetRange(SpellEntry const* spellInfo, Unit* caster, Unit* target);
         SpellCastResult CheckPower(bool strict);
         SpellCastResult CheckOrTakeRunePower(bool take, bool hit);
         SpellCastResult CheckCasterAuras(uint32& param1) const;
@@ -931,7 +933,7 @@ class Spell
         void Prepare();
 
         // Spell_C_GetMinMaxRange client equivalent - do not change
-        std::pair<float, float> GetMinMaxRange(bool strict);
+        static std::pair<float, float> GetMinMaxRange(SpellEntry const* spellInfo, WorldObject* trueCaster, SpellCastTargets const& targets, bool strict);
 
         Unit* m_caster;
         ObjectGuid m_castItemGuid;                          // the item is looked up in its owner's inventory at each use
