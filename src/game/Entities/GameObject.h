@@ -861,7 +861,7 @@ class GameObject : public WorldObject
         void Respawn();
         bool IsSpawned() const;
         bool IsSpawnedByDefault() const { return m_spawnedByDefault; }
-        uint32 GetRespawnDelay() const override { return m_respawnDelay.count(); }
+        uint32 GetRespawnDelay() const override { return std::chrono::duration_cast<std::chrono::seconds>(m_respawnDelay).count(); }
         void SetRespawnDelay(std::chrono::seconds delay, bool once = false)
         {
             m_respawnDelay = delay;
@@ -1019,7 +1019,7 @@ class GameObject : public WorldObject
     protected:
         uint32      m_spellId;
         TimePoint   m_respawnTime;                          // time of next respawn (or despawn if GO have owner()),
-        std::chrono::milliseconds m_respawnDelay;           // (secs) if 0 then current GO state no dependent from timer
+        std::chrono::milliseconds m_respawnDelay;           // if 0 then current GO state no dependent from timer
         bool        m_respawnOverriden;
         bool        m_respawnOverrideOnce;
         bool        m_forcedDespawn;

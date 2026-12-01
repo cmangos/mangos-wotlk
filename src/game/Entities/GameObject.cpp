@@ -875,8 +875,8 @@ void GameObject::SaveToDB(uint32 mapid, uint8 spawnMask, uint32 phaseMask) const
     data.rotation.y = m_localRotation.y;
     data.rotation.z = m_localRotation.z;
     data.rotation.w = m_localRotation.w;
-    data.spawntimesecsmin = m_spawnedByDefault ? (int32)m_respawnDelay.count() : -(int32)m_respawnDelay.count();
-    data.spawntimesecsmax = m_spawnedByDefault ? (int32)m_respawnDelay.count() : -(int32)m_respawnDelay.count();
+    data.spawntimesecsmin = m_spawnedByDefault ? (int32)GetRespawnDelay() : -(int32)GetRespawnDelay();
+    data.spawntimesecsmax = m_spawnedByDefault ? (int32)GetRespawnDelay() : -(int32)GetRespawnDelay();
     data.spawnMask = spawnMask;
 
     // updated in DB
@@ -895,8 +895,8 @@ void GameObject::SaveToDB(uint32 mapid, uint8 spawnMask, uint32 phaseMask) const
        << m_localRotation.y << ", "
        << m_localRotation.z << ", "
        << m_localRotation.w << ", "
-       << m_respawnDelay << ", "
-       << m_respawnDelay << ")";
+       << GetRespawnDelay() << ", "
+       << GetRespawnDelay() << ")";
 
     WorldDatabase.BeginTransaction();
     WorldDatabase.PExecuteLog("DELETE FROM gameobject WHERE guid = '%u'", GetGUIDLow());
