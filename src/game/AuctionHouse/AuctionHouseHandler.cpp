@@ -328,8 +328,17 @@ void WorldSession::HandleAuctionSellItem(WorldPacket& recv_data)
             continue;
         }
 
-        // check money for deposit
-        uint32 deposit = AuctionHouseMgr::GetAuctionDeposit(auctionHouseEntry, etime, it);
+        if (stackSize == 0)
+            stackSize = 1;
+
+        if (stackSize > it->GetMaxStackCount())             // too big stack size
+            stackSize = it->GetMaxStackCount();
+
+        if (!pl->HasItemCount(it->GetEntry(), stackSize))   // not enough items
+            continue;
+
+        // check money for deposit, paid on the count put up for auction
+        uint32 deposit = AuctionHouseMgr::GetAuctionDeposit(auctionHouseEntry, etime, it, std::min(stackSize, it->GetCount()));
         if (pl->GetMoney() < deposit)
         {
             SendAuctionCommandResult(nullptr, AUCTION_STARTED, AUCTION_ERR_NOT_ENOUGH_MONEY);
@@ -341,15 +350,6 @@ void WorldSession::HandleAuctionSellItem(WorldPacket& recv_data)
             sLog.outCommand(GetAccountId(), "GM %s (Account: %u) create auction: %s (Entry: %u Count: %u)",
                             GetPlayerName(), GetAccountId(), it->GetProto()->Name1, it->GetEntry(), it->GetCount());
         }
-
-        if (stackSize == 0)
-            stackSize = 1;
-
-        if (stackSize > it->GetMaxStackCount())             // too big stack size
-            stackSize = it->GetMaxStackCount();
-
-        if (!pl->HasItemCount(it->GetEntry(), stackSize))   // not enough items
-            continue;
 
         // A whole item goes to the auction house as it is, with its enchantments, gems and durability;
         // only a part of a stack becomes a new item

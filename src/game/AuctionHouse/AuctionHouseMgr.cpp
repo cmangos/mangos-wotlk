@@ -64,7 +64,12 @@ AuctionHouseObject* AuctionHouseMgr::GetAuctionsMap(AuctionHouseEntry const* hou
 
 uint32 AuctionHouseMgr::GetAuctionDeposit(AuctionHouseEntry const* entry, uint32 time, Item* pItem)
 {
-    float deposit = float(pItem->GetProto()->SellPrice * pItem->GetCount() * (time / MIN_AUCTION_TIME));
+    return GetAuctionDeposit(entry, time, pItem, pItem->GetCount());
+}
+
+uint32 AuctionHouseMgr::GetAuctionDeposit(AuctionHouseEntry const* entry, uint32 time, Item* pItem, uint32 count)
+{
+    float deposit = float(pItem->GetProto()->SellPrice * count * (time / MIN_AUCTION_TIME));
 
     deposit = deposit * entry->depositPercent * 3.0f / 100.0f;
 
