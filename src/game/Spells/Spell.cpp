@@ -6066,6 +6066,18 @@ SpellCastResult Spell::CheckCast(bool strict)
                 }
             }
 
+            // A spell made only of dispels fails when they would remove no aura from the units they hit (the rule of
+            // EffectDispel: a friend's magic buffs and an enemy's magic debuffs do not count). Not checked: area dispels,
+            // whose unit target, if any, is not the set of units they hit, and gameobject casts, which have no unit caster
+            if (m_caster && IsDispelOnlySpell(m_spellInfo) && !IsAreaOfEffectSpell(m_spellInfo) && !HasAuraToDispel(target))
+            {
+                // Don't report triggered spells
+                if (m_triggeredByAuraSpell || m_IsTriggeredSpell)
+                    return SPELL_FAILED_DONT_REPORT;
+                else
+                    return SPELL_FAILED_NOTHING_TO_DISPEL;
+            }
+
             if (m_spellInfo->MaxTargetLevel && target->GetLevel() > m_spellInfo->MaxTargetLevel)
                 return SPELL_FAILED_HIGHLEVEL;
 
@@ -7222,6 +7234,23 @@ SpellCastResult Spell::CheckCast(bool strict)
 
     // all ok
     return OnCheckCast(strict);
+}
+
+bool Spell::HasAuraToDispel(Unit const* target) const
+{
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        if (m_spellInfo->Effect[i] != SPELL_EFFECT_DISPEL)
+            continue;
+
+        // an effect on the caster hits the caster, whatever the unit target of the cast
+        Unit const* effectTarget = m_spellInfo->EffectImplicitTargetA[i] == TARGET_UNIT_CASTER ? m_caster : target;
+        uint32 dispelMask = GetDispellMask(DispelType(m_spellInfo->EffectMiscValue[i]));
+        for (auto const& holderPair : effectTarget->GetSpellAuraHolderMap())
+            if (holderPair.second->IsDispellableByMask(dispelMask, m_caster, m_spellInfo))
+                return true;
+    }
+    return false;
 }
 
 SpellCastResult Spell::CheckCasterAuras(uint32& param1) const

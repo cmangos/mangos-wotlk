@@ -573,6 +573,7 @@ class Spell
         SpellCastResult CheckPower(bool strict);
         SpellCastResult CheckOrTakeRunePower(bool take, bool hit);
         SpellCastResult CheckCasterAuras(uint32& param1) const;
+        bool HasAuraToDispel(Unit const* target) const;     // true when a dispel effect of the spell removes an aura of the unit it hits
 
         bool CheckSpellCancelsAuraEffect(AuraType auraType, uint32& param1) const;
         bool CheckSpellCancelsCharm(uint32& param1) const;
