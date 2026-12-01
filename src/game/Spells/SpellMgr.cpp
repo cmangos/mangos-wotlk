@@ -758,6 +758,69 @@ void SpellMgr::LoadSpellProcEvents()
 
     rankHelper.FillHigherRanks();
 
+    for (uint32 i = 1; i < sSpellTemplate.GetMaxEntry(); ++i)
+    {
+        if (SpellEntry const* spellInfo = sSpellTemplate.LookupEntry<SpellEntry>(i))
+        {
+            SpellProcEventEntry const* spellProc = GetSpellProcEvent(spellInfo->Id);
+            if (spellProc)
+            {
+                if (spellProc->procFlags != 0 && spellInfo->procFlags != spellProc->procFlags)
+                    sLog.outErrorDb("UPDATE spell_template SET procFlags=%u WHERE Id =%u;", spellProc->procFlags, spellInfo->Id);
+            }
+        }
+    }
+
+    for (uint32 i = 1; i < sSpellTemplate.GetMaxEntry(); ++i)
+    {
+        if (SpellEntry const* spellInfo = sSpellTemplate.LookupEntry<SpellEntry>(i))
+        {
+            SpellProcEventEntry const* spellProc = GetSpellProcEvent(spellInfo->Id);
+            if (spellProc)
+            {
+                for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
+                {
+                    if (spellInfo->Effect[i] != SPELL_EFFECT_APPLY_AURA && spellInfo->Effect[i] != SPELL_EFFECT_APPLY_AREA_AURA_PARTY)
+                        continue;
+
+                    switch (spellInfo->EffectApplyAuraName[i])
+                    {
+                        case SPELL_AURA_DUMMY:
+                        case SPELL_AURA_MOD_DAMAGE_DONE:
+                        case SPELL_AURA_PROC_TRIGGER_SPELL:
+                        case SPELL_AURA_CHANNEL_DEATH_ITEM:
+                        case SPELL_AURA_ADD_FLAT_MODIFIER:
+                        case SPELL_AURA_ADD_PCT_MODIFIER:
+                        case SPELL_AURA_ADD_TARGET_TRIGGER:
+                        case SPELL_AURA_OVERRIDE_CLASS_SCRIPTS:
+                        case SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE:
+                        case SPELL_AURA_IGNORE_UNIT_STATE:
+                        case SPELL_AURA_MOD_DAMAGE_FROM_CASTER:
+                            break;
+                        default:
+                            continue;
+                    }
+
+                    if (spellProc->spellFamilyMask[i].Empty() == false && (spellInfo->EffectSpellClassMask[i].Flags != spellProc->spellFamilyMask[i].Flags || spellInfo->EffectSpellClassMask[i].Flags2 != spellProc->spellFamilyMask[i].Flags2))
+                    {
+                        switch (i)
+                        {
+                            case 0:
+                                sLog.outErrorDb("UPDATE spell_template SET EffectSpellClassMask1_1=%u,EffectSpellClassMask1_2=%u,EffectSpellClassMask1_3=%u WHERE Id =%u;", uint32(spellProc->spellFamilyMask[i].Flags & 0xFFFFFFFF), uint32(spellProc->spellFamilyMask[i].Flags >> 32), spellProc->spellFamilyMask[i].Flags2, spellInfo->Id);
+                                break;
+                            case 1:
+                                sLog.outErrorDb("UPDATE spell_template SET EffectSpellClassMask2_1=%u,EffectSpellClassMask2_2=%u,EffectSpellClassMask2_3=%u WHERE Id =%u;", uint32(spellProc->spellFamilyMask[i].Flags & 0xFFFFFFFF), uint32(spellProc->spellFamilyMask[i].Flags >> 32), spellProc->spellFamilyMask[i].Flags2, spellInfo->Id);
+                                break;
+                            case 2:
+                                sLog.outErrorDb("UPDATE spell_template SET EffectSpellClassMask3_1=%u,EffectSpellClassMask3_2=%u,EffectSpellClassMask3_3=%u WHERE Id =%u;", uint32(spellProc->spellFamilyMask[i].Flags & 0xFFFFFFFF), uint32(spellProc->spellFamilyMask[i].Flags >> 32), spellProc->spellFamilyMask[i].Flags2, spellInfo->Id);
+                                break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     sLog.outString(">> Loaded %u extra spell proc event conditions +%u custom proc (inc. +%u custom ranks)",  rankHelper.worker.count, rankHelper.worker.customProc, rankHelper.customRank);
     sLog.outString();
 }
