@@ -1027,6 +1027,9 @@ AuctionEntry* AuctionHouseObject::AddAuction(AuctionHouseEntry const* auctionHou
 
     CharacterDatabase.BeginTransaction();
 
+    if (pl)
+        newItem->DeleteFromInventoryDB();
+
     newItem->SaveToDB();
     AH->SaveToDB();
 

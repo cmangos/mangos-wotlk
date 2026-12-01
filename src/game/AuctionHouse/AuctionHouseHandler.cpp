@@ -351,9 +351,16 @@ void WorldSession::HandleAuctionSellItem(WorldPacket& recv_data)
         if (!pl->HasItemCount(it->GetEntry(), stackSize))   // not enough items
             continue;
 
-        Item* newItem = it->CloneItem(stackSize);
-
-        pl->DestroyItemCount(*it, stackSize, true);
+        // A whole item goes to the auction house as it is, with its enchantments, gems and durability;
+        // only a part of a stack becomes a new item
+        Item* newItem = it;
+        if (stackSize < it->GetCount())
+        {
+            newItem = it->CloneItem(stackSize);
+            pl->DestroyItemCount(*it, stackSize, true);
+        }
+        else
+            pl->MoveItemFromInventory(it->GetBagSlot(), it->GetSlot(), true);
 
         pl->ModifyMoney(-int32(deposit));
 
