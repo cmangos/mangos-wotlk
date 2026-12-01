@@ -2188,6 +2188,10 @@ bool Player::TeleportTo(uint32 mapid, float x, float y, float z, float orientati
         }
     }
 
+    // at the order of a near teleport the client moves its player again: a unit it moves in its place is released first
+    if (!IsSelfMover() && GetMapId() == mapid && IsInWorld())
+        BreakCharmOutgoing(GetMover());
+
     // if we were on a transport, leave
     if (!(options & TELE_TO_NOT_LEAVE_TRANSPORT) && m_transport)
     {
