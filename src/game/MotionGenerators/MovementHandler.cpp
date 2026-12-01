@@ -472,22 +472,24 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
     recv_data >> movementInfo;
     recv_data >> newspeed;
 
-    Unit* mover = _player->GetMover();
-
-    if (!ProcessMovementInfo(movementInfo, mover, _player, recv_data))
-        return;
-
+    // before the movement is checked: a refused acknowledgement still answers its order
     m_anticheat->OrderAck(opcode, counter);
+
+    Unit* mover = _player->GetMover();
 
     if (opcode == CMSG_MOVE_SET_COLLISION_HGT_ACK)
     {
-        WorldPacket data(MSG_MOVE_SET_COLLISION_HGT, 18);
-        data << guid.WriteAsPacked();
-        // during a near teleport the client still sends the place before the order: the observers get the destination
-        data << (_player->IsBeingTeleportedNear() ? mover->m_movementInfo : movementInfo);
-        data << newspeed; // new collision height
-        mover->SendMessageToSetExcept(data, _player);
+        if (ProcessMovementInfo(movementInfo, mover, _player, recv_data))
+        {
+            WorldPacket data(MSG_MOVE_SET_COLLISION_HGT, 18);
+            data << guid.WriteAsPacked();
+            // during a near teleport the client still sends the place before the order: the observers get the destination
+            data << (_player->IsBeingTeleportedNear() ? mover->m_movementInfo : movementInfo);
+            data << newspeed; // new collision height
+            mover->SendMessageToSetExcept(data, _player);
+        }
 
+        // the pending mount or dismount waits for this acknowledgement, even when its movement is refused
         if (_player->IsPendingDismount())
             _player->ResolvePendingUnmount();
         else
@@ -496,10 +498,6 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
     }
 
     /*----------------*/
-
-    // Process anticheat checks, remember client-side speed ...
-    if (_player->IsSelfMover() && !m_anticheat->SpeedChangeAck(movementInfo, recv_data, newspeed))
-        return;
 
     // client ACK send one packet for mounted/run case and need skip all except last from its
     // in other cases anti-cheat check can be fail in false case
@@ -524,6 +522,23 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
             return;
     }
 
+    // skip all forced speed changes except last and unexpected
+    // in run/mounted case used one ACK and it must be skipped.m_forced_speed_changes[MOVE_RUN} store both.
+    // counted before the movement is checked: a refused acknowledgement still answers its order
+    bool moreSpeedChangesPending = false;
+    if (_player->m_forced_speed_changes[force_move_type] > 0)
+    {
+        --_player->m_forced_speed_changes[force_move_type];
+        moreSpeedChangesPending = _player->m_forced_speed_changes[force_move_type] > 0;
+    }
+
+    if (!ProcessMovementInfo(movementInfo, mover, _player, recv_data))
+        return;
+
+    // Process anticheat checks, remember client-side speed ...
+    if (_player->IsSelfMover() && !m_anticheat->SpeedChangeAck(movementInfo, recv_data, newspeed))
+        return;
+
     const SpeedOpcodePair& speedOpcodes = SetSpeed2Opc_table[move_type];
     WorldPacket data(speedOpcodes[2], 18);
     data << guid.WriteAsPacked();
@@ -531,14 +546,8 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
     data << newspeed;
     mover->SendMessageToAllWhoSeeMeMove(data, _player->GetObjectGuid());
 
-    // skip all forced speed changes except last and unexpected
-    // in run/mounted case used one ACK and it must be skipped.m_forced_speed_changes[MOVE_RUN} store both.
-    if (_player->m_forced_speed_changes[force_move_type] > 0)
-    {
-        --_player->m_forced_speed_changes[force_move_type];
-        if (_player->m_forced_speed_changes[force_move_type] > 0)
-            return;
-    }
+    if (moreSpeedChangesPending)
+        return;
 
     if (!_player->GetTransport() && fabs(mover->GetSpeed(move_type) - newspeed) > 0.01f)
     {
