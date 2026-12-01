@@ -67,6 +67,8 @@ namespace Movement
 
             uint32          m_Id;
 
+            uint32          m_launchTime;                   // WorldTimer::getMSTime() at Initialize
+
             MoveSplineFlag  splineflags;
 
             float           speed;
@@ -129,6 +131,7 @@ namespace Movement
             Location ComputePosition() const;
 
             uint32 GetId() const { return m_Id;}
+            uint32 GetLaunchTime() const { return m_launchTime; }
             bool Finalized() const { return splineflags.done; }
             bool isCyclic() const { return splineflags.cyclic; }
             FacingInfo const& GetFacing() const { return facing; }

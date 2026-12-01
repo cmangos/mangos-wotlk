@@ -820,6 +820,10 @@ void WorldSession::HandleMoveSplineDoneOpcode(WorldPacket& recv_data)
     if (mover->GetObjectGuid() != guid)
         return;
 
+    // a spline of the unit this client moves ends when the client reports its end; a vehicle's is handled below
+    if (!_player->IsExpectingChangeTransport() && mover->IsClientControlled(_player))
+        mover->EndSplineDoneByClient(movementCounter);
+
     if (!_player->IsExpectingChangeTransport() || !mover->movespline || mover->movespline->GetId() != movementCounter)
         return;
 
