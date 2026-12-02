@@ -383,10 +383,17 @@ void WorldSession::HandlePetActionHelper(uint8 flag, uint32 spellid, Unit* petUn
                 return;
             }
 
-            if (unit_target && (Spell::CheckTargetRange(spellInfo, petUnit, unit_target) == SPELL_FAILED_OUT_OF_RANGE || !petUnit->IsWithinLOSInMap(unit_target, true))
-                    && petUnit->CanAttackNow(unit_target))
+            Spell* spell = new Spell(petUnit, spellInfo, flags);
+            bool goToTarget = false;
+            if (unit_target && petUnit->CanAttackNow(unit_target))
             {
-                charmInfo->SetSpellOpener(spellid);
+                SpellCastResult result = charmInfo->CheckOrderedSpell(spell, unit_target);
+                goToTarget = result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT;
+            }
+
+            if (goToTarget)
+            {
+                charmInfo->SetSpellOpener(spell);
 
                 petUnit->AttackStop();
 
@@ -411,7 +418,6 @@ void WorldSession::HandlePetActionHelper(uint8 flag, uint32 spellid, Unit* petUn
                 return;
             }
 
-            Spell* spell = new Spell(petUnit, spellInfo, flags);
             SpellCastTargets targets;
             targets.setUnitTarget(unit_target);
             SpellCastResult result = spell->SpellStart(&targets);
