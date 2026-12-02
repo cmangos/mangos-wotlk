@@ -5081,7 +5081,8 @@ void Player::ResurrectPlayer(float restore_percent, bool applySickness)
     if ((GetSession()->GetRecruitingFriendId() != 0))
         SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_REFER_A_FRIEND);
 
-    SendMoveRoot(false);
+    if (!IsImmobilizedState())
+        SendMoveRoot(false);
 
     m_deathTimer = 0;
 
