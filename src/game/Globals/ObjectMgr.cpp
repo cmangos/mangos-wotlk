@@ -7549,9 +7549,9 @@ void ObjectMgr::SetHighestGuids()
         newInstanceId = (*result)[0].GetUInt32() + 1;
     }
 
-    // ids are handed out from FIRST_INSTANCE_ID up, as PackInstances numbers the stored instances
-    if (newInstanceId < FIRST_INSTANCE_ID)
-        newInstanceId = FIRST_INSTANCE_ID;
+    // new ids start after the ids PackInstances gave to the stored instances, even the ones deleted since
+    if (newInstanceId < sMapPersistentStateMgr.GetFirstNewInstanceId())
+        newInstanceId = sMapPersistentStateMgr.GetFirstNewInstanceId();
 
     m_InstanceGuids.Set(newInstanceId);
 
