@@ -21405,6 +21405,20 @@ void Player::LoseAtClient(ObjectGuid const& guid, WorldObject* target, ClientObj
         SetClientState(guid, target, clientObject, ClientObjectState::OUT_OF_RANGE_PENDING);
 }
 
+// A unit possessed by this player before it exists at the client, such as a summoned one, is moved by the client from its
+// creation on: the mover changes as the creation is written, and the control is given right after it
+void Player::TakeControlAtCreation(Unit* unit, UpdateData& data)
+{
+    if (!unit->HasCharmer(GetObjectGuid()) || !unit->hasUnitState(UNIT_STAT_POSSESSED))
+        return;
+
+    if (GetMover() != unit)
+        SetMover(unit);
+
+    if (unit->IsClientControlled(this))
+        data.AddAfterCreatePacket(BuildClientControlUpdate(unit, true));
+}
+
 void Player::ScheduleCreate(WorldObject* target)
 {
     if (target != this)
@@ -21538,6 +21552,7 @@ void Player::WriteViewChanges(UpdateData& data, ClientUpdateTick* tick)
 
             if (object->IsUnit())
             {
+                TakeControlAtCreation(static_cast<Unit*>(object), data);
                 Unit const* unit = static_cast<Unit const*>(object);
                 if (tick)
                 {
@@ -22985,14 +23000,17 @@ void Player::UpdateClientControl(Unit const* target, bool enabled, bool forced) 
         // Sending disabled control multiple times for the same unit is harmless (seen in data all the time)
         // Do a double-check if we should enable it only
         if (forced || !enabled || target->IsClientControlled(this))
-        {
-            const PackedGuid& packedGuid = target->GetPackGUID();
-            WorldPacket data(SMSG_CLIENT_CONTROL_UPDATE, packedGuid.size() + 1);
-            data << packedGuid;
-            data << uint8(enabled);
-            GetSession()->SendPacket(data);
-        }
+            GetSession()->SendPacket(BuildClientControlUpdate(target, enabled));
     }
+}
+
+WorldPacket Player::BuildClientControlUpdate(Unit const* target, bool enabled)
+{
+    const PackedGuid& packedGuid = target->GetPackGUID();
+    WorldPacket data(SMSG_CLIENT_CONTROL_UPDATE, packedGuid.size() + 1);
+    data << packedGuid;
+    data << uint8(enabled);
+    return data;
 }
 
 void Player::UpdateZoneDependentAuras()
