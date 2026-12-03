@@ -1575,7 +1575,10 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (19686, 'spell_taming_pet_rod'),
 (30100, 'spell_taming_pet_rod'),
 (30103, 'spell_taming_pet_rod'),
-(30104, 'spell_taming_pet_rod');
+(30104, 'spell_taming_pet_rod'),
+(30647, 'spell_taming_pet_rod'),
+(30648, 'spell_taming_pet_rod'),
+(30652, 'spell_taming_pet_rod');
 
 -- Priest
 INSERT INTO spell_scripts(Id, ScriptName) VALUES
