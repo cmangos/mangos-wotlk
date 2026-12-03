@@ -19,6 +19,29 @@
 #include "Spells/Scripts/SpellScript.h"
 #include "Spells/SpellMgr.h"
 
+// 11213 - Arcane Concentration
+struct ArcaneConcentration : public AuraScript
+{
+    bool OnCheckProc(Aura* /*aura*/, ProcExecutionData& procData) const override
+    {
+        // each spell of a channel aimed at a unit rolls with the chance shared out between all the spells of the channel
+        if (!procData.spell)
+            return true;
+
+        SpellEntry const* channelInfo = procData.spell->GetTriggeredByAuraSpellInfo();
+        if (!channelInfo || !IsChanneledSpell(channelInfo) || !IsSpellRequireTarget(channelInfo))
+            return true;
+
+        int32 duration = GetSpellDuration(channelInfo);
+        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+            if (channelInfo->EffectApplyAuraName[i] == SPELL_AURA_PERIODIC_TRIGGER_SPELL && channelInfo->EffectAmplitude[i] && duration > 0)
+                if (uint32 ticks = uint32(duration) / channelInfo->EffectAmplitude[i])
+                    return roll_chance_f(100.f / ticks);
+
+        return true;
+    }
+};
+
 // 11170 - Shatter
 struct ShatterMage : public AuraScript
 {
@@ -264,6 +287,7 @@ struct BlastWaveMage : public SpellScript
 
 void LoadMageScripts()
 {
+    RegisterSpellScript<ArcaneConcentration>("spell_arcane_concentration");
     RegisterSpellScript<ShatterMage>("spell_shatter_mage");
     RegisterSpellScript<Blizzard>("spell_blizzard");
     RegisterSpellScript<MoltenFury>("spell_molten_fury");
