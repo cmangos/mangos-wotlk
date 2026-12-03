@@ -87,6 +87,7 @@ typedef std::pair<SpellClickInfoMap::const_iterator, SpellClickInfoMap::const_it
 
 struct AreaTrigger
 {
+    uint32 entry;
     uint8  requiredLevel;
     uint32 requiredItem;
     uint32 requiredItem2;
