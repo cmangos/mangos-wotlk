@@ -1424,6 +1424,12 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
                 spellDamageInfo.damage = affectiveCaster->CalculateCritAmount(unitTarget, spellDamageInfo.damage, m_spellInfo);
             }
         }
+        // resilience lowers only damage done by players
+        if (affectiveCaster && affectiveCaster->IsPlayer() && !m_spellInfo->HasAttribute(SPELL_ATTR_EX4_IGNORE_DAMAGE_TAKEN_MODIFIERS))
+        {
+            uint32 reductionAffectedDamage = affectiveCaster->CalcNotIgnoreDamageReduction(spellDamageInfo.damage, m_spellSchoolMask);
+            spellDamageInfo.damage -= unitTarget->GetResilienceRatingDamageReduction(reductionAffectedDamage, SpellDmgClass(m_spellInfo->DmgClass));
+        }
         // damage mitigation
         if (spellDamageInfo.damage > 0)
         {

@@ -8202,7 +8202,7 @@ void Aura::PeriodicTick()
                 isCrit = IsCritFromAbilityAura(caster, pdamage);
                 // only from players
                 // FIXME: need use SpellDamageBonus instead?
-                if (caster->GetTypeId() == TYPEID_PLAYER)
+                if (caster->GetTypeId() == TYPEID_PLAYER && !spellProto->HasAttribute(SPELL_ATTR_EX4_IGNORE_DAMAGE_TAKEN_MODIFIERS))
                     pdamage -= target->GetResilienceRatingDamageReduction(pdamage, SpellDmgClass(spellProto->DmgClass), true);
             }
 
@@ -8302,7 +8302,7 @@ void Aura::PeriodicTick()
 
             // only from players
             // FIXME: need use SpellDamageBonus instead?
-            if (GetCasterGuid().IsPlayer())
+            if (GetCasterGuid().IsPlayer() && !spellProto->HasAttribute(SPELL_ATTR_EX4_IGNORE_DAMAGE_TAKEN_MODIFIERS))
                 pdamage -= target->GetResilienceRatingDamageReduction(pdamage, SpellDmgClass(spellProto->DmgClass), true);
 
             DETAIL_FILTER_LOG(LOG_FILTER_PERIODIC_AFFECTS, "PeriodicTick: %s health leech of %s for %u dmg inflicted by %u abs is %u",
