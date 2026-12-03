@@ -909,7 +909,22 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder* holder)
     uint32 miscRequirement = 0;
     AreaLockStatus lockStatus = AREA_LOCKSTATUS_OK;
     if (AreaTrigger const* at = sObjectMgr.GetMapEntranceTrigger(pCurrChar->GetMapId()))
+    {
         lockStatus = pCurrChar->GetAreaTriggerLockStatus(at, pCurrChar->GetDifficulty(pCurrChar->GetMap()->IsRaid()), miscRequirement, true);
+        // a player already in the map may have come through any of its entrances
+        if (lockStatus != AREA_LOCKSTATUS_OK)
+        {
+            for (uint32 triggerId : sObjectMgr.GetMapEntranceTriggers(pCurrChar->GetMapId()))
+            {
+                uint32 entranceRequirement = 0;
+                if (pCurrChar->GetAreaTriggerLockStatus(sObjectMgr.GetAreaTrigger(triggerId), pCurrChar->GetDifficulty(pCurrChar->GetMap()->IsRaid()), entranceRequirement, true) == AREA_LOCKSTATUS_OK)
+                {
+                    lockStatus = AREA_LOCKSTATUS_OK;
+                    break;
+                }
+            }
+        }
+    }
     else
     {
         // Some basic checks in case of a map without areatrigger
