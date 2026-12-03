@@ -694,15 +694,21 @@ void Pet::Update(const uint32 diff)
 
 void Pet::RegenerateAll(uint32 diff)
 {
-    // regenerate focus for hunter pets or energy for deathknight's ghoul
-    m_regenTimer += diff;
-    if (m_regenTimer >= 4000)
+    // a pet that no player controls regenerates as any other creature
+    if (!IsPlayerControlled())
+        Creature::RegenerateAll(diff);
+    else
     {
-        if (!IsInCombat())
-            RegenerateHealth();
+        // regenerate focus for hunter pets or energy for deathknight's ghoul
+        m_regenTimer += diff;
+        if (m_regenTimer >= 4000)
+        {
+            if (!IsInCombat())
+                RegenerateHealth();
 
-        RegeneratePower(4.f);
-        m_regenTimer -= 4000;
+            RegeneratePower(4.f);
+            m_regenTimer -= 4000;
+        }
     }
 
     if (getPetType() != HUNTER_PET)
@@ -2386,6 +2392,13 @@ void Pet::SetModeFlags(PetModeFlags mode)
 
 void Pet::RegenerateHealth()
 {
+    // a pet that no player controls heals as any other creature
+    if (!IsPlayerControlled())
+    {
+        Creature::RegenerateHealth();
+        return;
+    }
+
     if (!IsRegeneratingHealth())
         return;
 
