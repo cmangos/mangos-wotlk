@@ -24,12 +24,12 @@ struct ArcaneConcentration : public AuraScript
 {
     bool OnCheckProc(Aura* /*aura*/, ProcExecutionData& procData) const override
     {
-        // each spell of a channel aimed at a unit rolls with the chance shared out between all the spells of the channel
+        // each spell of a channel rolls with the chance shared out between all the spells of the channel
         if (!procData.spell)
             return true;
 
         SpellEntry const* channelInfo = procData.spell->GetTriggeredByAuraSpellInfo();
-        if (!channelInfo || !IsChanneledSpell(channelInfo) || !IsSpellRequireTarget(channelInfo))
+        if (!channelInfo || !IsChanneledSpell(channelInfo))
             return true;
 
         int32 duration = GetSpellDuration(channelInfo);
