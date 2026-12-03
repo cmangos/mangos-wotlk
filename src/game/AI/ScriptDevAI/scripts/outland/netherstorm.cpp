@@ -1327,9 +1327,11 @@ struct npc_maxx_a_millionAI : public npc_escortAI
             case 58:
                 if (Player* player = GetPlayerForEscort())
                     player->RewardPlayerAndGroupAtEventExplored(QUEST_MARK_V_IS_ALIVE, m_creature);
+                m_creature->ClearTemporaryFaction();
                 m_creature->GetMotionMaster()->Clear(false, true);
                 m_creature->GetMotionMaster()->MoveIdle();
                 End();
+                m_creature->SetUInt32Value(UNIT_NPC_FLAGS, m_creature->GetCreatureInfo()->NpcFlags);
                 break;
         }
     }
