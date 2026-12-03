@@ -2258,6 +2258,7 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* calcDamageInfo, W
             uint32 resilienceReduction;
             resilienceReduction = pVictim->GetResilienceRatingDamageReduction(reduction_affected_damage, (attackType == RANGED_ATTACK ? SPELL_DAMAGE_CLASS_RANGED : SPELL_DAMAGE_CLASS_MELEE));
             subDamage->damage           -= resilienceReduction;
+            calcDamageInfo->totalDamage -= resilienceReduction;
             calcDamageInfo->cleanDamage += resilienceReduction;
         }
     }
