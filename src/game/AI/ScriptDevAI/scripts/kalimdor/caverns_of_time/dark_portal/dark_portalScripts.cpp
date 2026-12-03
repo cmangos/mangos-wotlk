@@ -167,7 +167,8 @@ struct npc_time_riftAI : public ScriptedAI
 
     void DoSummon()
     {
-        if (!m_pInstance)
+        // A rift still open when the event is over stays idle
+        if (!m_pInstance || m_pInstance->GetData(TYPE_MEDIVH) != IN_PROGRESS)
             return;
 
         uint32 uiSpellId = 0;

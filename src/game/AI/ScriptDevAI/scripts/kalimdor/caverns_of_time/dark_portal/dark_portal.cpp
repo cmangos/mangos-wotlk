@@ -162,7 +162,7 @@ void instance_dark_portal::SetData(uint32 uiType, uint32 uiData)
             break;
         }
         case TYPE_SHIELD:
-            if (uiData == SPECIAL)
+            if (uiData == SPECIAL && GetData(TYPE_MEDIVH) == IN_PROGRESS)
             {
                 --m_uiWorldStateShieldCount;
                 DoUpdateWorldState(WORLD_STATE_OPENING_THE_DARK_PORTAL_SHIELD_STATE, m_uiWorldStateShieldCount);
