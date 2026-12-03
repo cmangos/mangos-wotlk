@@ -1044,6 +1044,7 @@ void WorldSession::HandleWorldTeleportOpcode(WorldPacket& recv_data)
 
     uint32 time;
     uint32 mapid;
+    ObjectGuid transportGuid;
     float PositionX;
     float PositionY;
     float PositionZ;
@@ -1051,6 +1052,7 @@ void WorldSession::HandleWorldTeleportOpcode(WorldPacket& recv_data)
 
     recv_data >> time;                                      // time in m.sec.
     recv_data >> mapid;
+    recv_data >> transportGuid;                             // client always sends 0
     recv_data >> PositionX;
     recv_data >> PositionY;
     recv_data >> PositionZ;
