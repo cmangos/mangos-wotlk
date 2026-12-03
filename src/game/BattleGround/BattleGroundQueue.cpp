@@ -163,6 +163,7 @@ GroupQueueInfo* BattleGroundQueueItem::AddGroup(ObjectGuid leader, AddGroupToQue
     queueInfo->arenaTeamId = arenaTeamId;
     queueInfo->isRated = isRated;
     queueInfo->isInvitedToBgInstanceGuid = 0;
+    queueInfo->invitedBgTypeId = BATTLEGROUND_TYPE_NONE;
     queueInfo->mapId = groupInfo.mapId;
     queueInfo->clientInstanceId = groupInfo.clientInstanceId;
     queueInfo->joinTime = WorldTimer::getMSTime();
@@ -395,7 +396,7 @@ void BattleGroundQueueItem::RemovePlayer(BattleGroundQueue& queue, ObjectGuid gu
     // if invited to bg, and should decrease invited count, then do it
     if (decreaseInvitedCount && group->isInvitedToBgInstanceGuid)
     {
-        if (BattleGroundInQueueInfo* bgInstance = queue.GetFreeSlotInstance(group->bgTypeId, group->isInvitedToBgInstanceGuid))
+        if (BattleGroundInQueueInfo* bgInstance = queue.GetFreeSlotInstance(group->invitedBgTypeId, group->isInvitedToBgInstanceGuid))
             bgInstance->DecreaseInvitedCount(group->groupTeam);
     }
 
@@ -512,6 +513,7 @@ bool BattleGroundQueueItem::InviteGroupToBg(GroupQueueInfo& groupInfo, BattleGro
         // not yet invited
         // set invitation
         groupInfo.isInvitedToBgInstanceGuid = queueInfo.GetInstanceId();
+        groupInfo.invitedBgTypeId = queueInfo.GetTypeId();
         groupInfo.mapId = queueInfo.GetMapId();
         groupInfo.clientInstanceId = queueInfo.GetClientInstanceId();
         BattleGroundTypeId bgTypeId = queueInfo.GetTypeId();

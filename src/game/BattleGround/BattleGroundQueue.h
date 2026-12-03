@@ -53,6 +53,7 @@ struct GroupQueueInfo                                       // stores informatio
     uint32  joinTime;                                       // time when group was added
     uint32  removeInviteTime;                               // time when we will remove invite for players in group
     uint32  isInvitedToBgInstanceGuid;                      // was invited to certain BG
+    BattleGroundTypeId invitedBgTypeId;                     // type id of the invited BG instance
     uint32  desiredInstanceId;                              // queued for this instance specifically
     uint32  arenaTeamRating;                                // if rated match, inited to the rating of the team
     uint32  opponentsTeamRating;                            // for rated arena matches
