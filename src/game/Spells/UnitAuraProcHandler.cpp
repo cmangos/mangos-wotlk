@@ -4224,6 +4224,10 @@ SpellAuraProcResult Unit::HandleAddFlatModifierAuraProc(ProcExecutionData& data)
         if (!spellInfo || triggeredByAura->GetEffIndex() != EFFECT_INDEX_0)
             return SPELL_AURA_PROC_FAILED;
 
+        // the debuff goes on the target when the Judgement damage hits, not at its cast end
+        if (data.procExtra & PROC_EX_CAST_END)
+            return SPELL_AURA_PROC_FAILED;
+
         int bp = triggeredByAura->GetModifier()->m_amount;
         CastCustomSpell(pVictim, 68055, &bp, nullptr, nullptr, TRIGGERED_OLD_TRIGGERED, nullptr, triggeredByAura);
     }
