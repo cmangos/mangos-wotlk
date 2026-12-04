@@ -2528,6 +2528,8 @@ class Unit : public WorldObject
         PetAuraSet m_petAuras;
         void AddPetAura(PetAura const* petSpell);
         void RemovePetAura(PetAura const* petSpell);
+        void CastPetAura(PetAura const* aura);
+        Unit* GetPetAuraTarget() const;
 
         // Movement info
         Movement::MoveSpline* movespline;
