@@ -127,6 +127,12 @@ struct DeathCoilDK : public SpellScript
 // 49194 - Unholy Blight
 struct UnholyBlightDK : public AuraScript
 {
+    bool OnCheckProc(Aura* /*aura*/, ProcExecutionData& data) const override
+    {
+        // the damage over time is a share of the damage dealt
+        return data.damage != 0;
+    }
+
     SpellAuraProcResult OnProc(Aura* aura, ProcExecutionData& procData) const override
     {
         uint32 damagePercent = aura->GetModifier()->m_amount;
