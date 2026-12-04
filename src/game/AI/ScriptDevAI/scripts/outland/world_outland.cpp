@@ -617,6 +617,8 @@ struct world_map_outland : public ScriptedMap, public TimerManager
 
     void SpawnRandomBashirMob()
     {
+        if (m_bashirPhaseSpawnData.empty()) // every spawn point is taken
+            return;
         uint32 randomIdx = urand(0, m_bashirPhaseSpawnData.size() - 1);
         BashirCombatSpawn* data = m_bashirPhaseSpawnData[randomIdx];
         m_bashirPhaseSpawnDataUsed.push_back(data);
@@ -706,9 +708,11 @@ struct world_map_outland : public ScriptedMap, public TimerManager
     {
         ResetTimer(BASHIR_ACTION_SPAWN_ENEMY, GetActionTimer(BASHIR_ACTION_SPAWN_ENEMY));
         ResetTimer(BASHIR_ACTION_ENEMY_ATTACK, 10000);
+        m_bashirKillCounter = 0;
         m_bashirEnemySpawns.clear();
         m_bashirEnemyWaveSpawns.clear();
         m_bashirPhaseSpawnData.clear();
+        m_bashirPhaseSpawnDataUsed.clear();
         for (BashirCombatSpawn& data : bashirCombatSpawnLocations)
             if (data.phaseId == m_bashirPhase || data.phaseId == m_bashirPhase - 2)
                 m_bashirPhaseSpawnData.push_back(&data);
@@ -857,39 +861,30 @@ struct world_map_outland : public ScriptedMap, public TimerManager
                     for (ObjectGuid guid : m_bashirEnemyWaveSpawns)
                         if (guid.GetEntry() == NPC_SLAVERING_SLAVE)
                             ++slaveCount;
-                    uint32 randomSlave = urand(1, slaveCount);
-                    uint32 randomSubprimal = urand(1, m_bashirEnemyWaveSpawns.size() - slaveCount);
+                    uint32 subprimalCount = m_bashirEnemyWaveSpawns.size() - slaveCount;
+                    uint32 randomSlave = slaveCount > 0 ? urand(1, slaveCount) : 0;
+                    uint32 randomSubprimal = subprimalCount > 0 ? urand(1, subprimalCount) : 0;
                     bool slaveSpawned = slaveCount > 0 ? false : true;
-                    bool subprimalSpawned = m_bashirEnemyWaveSpawns.size() - slaveCount > 0 ? false : true;
+                    bool subprimalSpawned = subprimalCount > 0 ? false : true;
                     for (auto itr = m_bashirEnemyWaveSpawns.begin(); itr != m_bashirEnemyWaveSpawns.end();)
                     {
                         ObjectGuid guid = (*itr);
-                        if (guid.GetEntry() == NPC_SLAVERING_SLAVE)
+                        if (guid.GetEntry() == NPC_SLAVERING_SLAVE && !slaveSpawned && --randomSlave == 0)
                         {
-                            if (slaveSpawned)
-                                continue;
-                            --randomSlave;
-                            if (randomSlave == 0)
-                            {
-                                slaveSpawned = true;
-                                if (Creature* waveMob = instance->GetCreature(guid))
-                                    waveMob->AI()->AttackStart(GetSingleCreatureFromStorage(NPC_SKYGUARD_AETHER_TECH));
-                                itr = m_bashirEnemyWaveSpawns.erase(itr);
-                            }
+                            slaveSpawned = true;
+                            if (Creature* waveMob = instance->GetCreature(guid))
+                                waveMob->AI()->AttackStart(GetSingleCreatureFromStorage(NPC_SKYGUARD_AETHER_TECH));
+                            itr = m_bashirEnemyWaveSpawns.erase(itr);
                         }
-                        else if (guid.GetEntry() == NPC_BASHIR_SUBPRIMAL)
+                        else if (guid.GetEntry() == NPC_BASHIR_SUBPRIMAL && !subprimalSpawned && --randomSubprimal == 0)
                         {
-                            if (subprimalSpawned)
-                                continue;
-                            --randomSubprimal;
-                            if (randomSubprimal == 0)
-                            {
-                                subprimalSpawned = true;
-                                if (Creature* waveMob = instance->GetCreature(guid))
-                                    waveMob->AI()->AttackStart(GetSingleCreatureFromStorage(NPC_SKYGUARD_AETHER_TECH));
-                                itr = m_bashirEnemyWaveSpawns.erase(itr);
-                            }
+                            subprimalSpawned = true;
+                            if (Creature* waveMob = instance->GetCreature(guid))
+                                waveMob->AI()->AttackStart(GetSingleCreatureFromStorage(NPC_SKYGUARD_AETHER_TECH));
+                            itr = m_bashirEnemyWaveSpawns.erase(itr);
                         }
+                        else
+                            ++itr;
                     }
                     break;
                 }
