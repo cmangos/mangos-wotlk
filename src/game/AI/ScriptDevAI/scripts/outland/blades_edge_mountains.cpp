@@ -17,7 +17,7 @@
 /* ScriptData
 SDName: Blades_Edge_Mountains
 SD%Complete: 90
-SDComment: Quest support: 10503, 10504, 10506, 10512, 10545, 10556, 10609, 10674, 10859, 10998, 11058, 11080. (npc_daranelle needs bit more work before consider complete)
+SDComment: Quest support: 10503, 10504, 10506, 10512, 10545, 10556, 10609, 10674, 10859, 10998, 11010, 11023, 11058, 11080, 11102. (npc_daranelle needs bit more work before consider complete)
 SDCategory: Blade's Edge Mountains
 EndScriptData */
 
@@ -40,6 +40,7 @@ npc_soulgrinder
 npc_supplicant
 npc_spirit_prisoner_of_bladespire
 npc_evergrove_druid
+mob_fel_flak_cannon
 EndContentData */
 
 #include "AI/ScriptDevAI/include/sc_common.h"
@@ -3384,6 +3385,124 @@ bool AreaTrigger_at_vindicator_vuuleen(Player* player, AreaTriggerEntry const* /
     return true;
 }
 
+/*######
+## mob_fel_flak_cannon
+######*/
+
+// Legion Flak Cannon 23076: its three aggro bunnies 23077 look for players every 5 seconds (40112). A player on a flying
+// mount, even on the ground, gets a burst from the cannon (40119): three flak targets 23082 where the player is (40056, 40068).
+// A flak target within 100 yards of its cannon is fired at (41598, 40109) and bursts into Fel Flak Fire on impact (40075, 41603).
+enum
+{
+    SPELL_AGGRO_BURST           = 40119,
+    SPELL_CHOOSE_LOC            = 40056,
+    SPELL_SUMMON_FLAK_TARGET    = 40068,                    // serverside
+    SPELL_BOLT_PAIR             = 41598,
+    SPELL_THE_BOLT              = 40109,
+    SPELL_FEL_FLAK_FIRE         = 40075,
+    SPELL_FEL_FLAK_FIRE_AREA    = 41603,
+
+    NPC_LEGION_FLAK_CANNON      = 23076,
+};
+
+struct mob_fel_flak_cannonAI : public Scripted_NoMovementAI
+{
+    mob_fel_flak_cannonAI(Creature* creature) : Scripted_NoMovementAI(creature), m_boltRequested(false)
+    {
+        SetReactState(REACT_PASSIVE);
+    }
+
+    bool m_boltRequested;
+
+    void UpdateAI(const uint32 /*diff*/) override
+    {
+        // once, after the clients have this flak target: the bolt flies to it
+        if (m_boltRequested || m_creature->ItsNewObject())
+            return;
+
+        m_boltRequested = true;
+        if (Creature* cannon = m_creature->GetMap()->GetCreature(m_creature->GetSpawnerGuid()))
+            if (m_creature->GetDistance(cannon, true, DIST_CALC_NONE) <= 100.f * 100.f) // squared
+                DoCastSpellIfCan(cannon, SPELL_BOLT_PAIR, CAST_TRIGGERED);
+    }
+};
+
+// 40112 - Knockdown Fel Cannon: The Aggro Check
+struct KnockdownFelCannonAggroCheck : public SpellScript
+{
+    void OnEffectExecute(Spell* spell, SpellEffectIndex /*effIdx*/) const override
+    {
+        // the spell hits players only; IsFreeFlying() belongs to Player
+        Unit* target = spell->GetUnitTarget();
+        if (!target || !target->IsPlayer() || !static_cast<Player*>(target)->IsFreeFlying())
+            return;
+
+        // the three bunnies of a cannon check at the same time: the first one starts the burst
+        Unit* bunny = spell->GetCaster();
+        Creature* cannon = GetClosestCreatureWithEntry(bunny, NPC_LEGION_FLAK_CANNON, 100.f);
+        if (!cannon || cannon->HasAura(SPELL_AGGRO_BURST))
+            return;
+
+        bunny->CastSpell(cannon, SPELL_AGGRO_BURST, TRIGGERED_OLD_TRIGGERED);
+        if (Aura* burst = cannon->GetAura(SPELL_AGGRO_BURST, EFFECT_INDEX_0))
+            burst->SetScriptValue(target->GetObjectGuid().GetRawValue());
+    }
+};
+
+// 40119 - Knockdown Fel Cannon: The Aggro Burst
+struct KnockdownFelCannonAggroBurst : public AuraScript
+{
+    void OnPeriodicDummy(Aura* aura) const override
+    {
+        // three flak targets per burst: the last tick chooses none
+        if (aura->GetAuraTicks() >= aura->GetAuraMaxTicks())
+            return;
+
+        SpellCastArgs args;
+        args.SetScriptValue(aura->GetScriptValue()); // the player found by the aggro check
+        aura->GetTarget()->CastSpell(args, SPELL_CHOOSE_LOC, TRIGGERED_OLD_TRIGGERED);
+    }
+};
+
+// 40056 - Knockdown Fel Cannon: Choose Loc
+struct KnockdownFelCannonChooseLoc : public SpellScript
+{
+    void OnEffectExecute(Spell* spell, SpellEffectIndex /*effIdx*/) const override
+    {
+        Unit* cannon = spell->GetCaster();
+        if (Player* player = cannon->GetMap()->GetPlayer(ObjectGuid(spell->GetScriptValue())))
+            cannon->CastSpell(player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(), SPELL_SUMMON_FLAK_TARGET, TRIGGERED_OLD_TRIGGERED);
+    }
+};
+
+// 41598 - Knockdown Felcannon: The Bolt Pair
+struct KnockdownFelCannonBoltPair : public SpellScript
+{
+    void OnEffectExecute(Spell* spell, SpellEffectIndex effIdx) const override
+    {
+        if (effIdx != EFFECT_INDEX_0)
+            return;
+
+        // only a Legion Flak Cannon fires the bolt
+        Unit* cannon = spell->GetUnitTarget();
+        if (cannon && cannon->GetEntry() == NPC_LEGION_FLAK_CANNON)
+            cannon->CastSpell(spell->GetCaster(), SPELL_THE_BOLT, TRIGGERED_OLD_TRIGGERED);
+    }
+};
+
+// 40109 - Knockdown Fel Cannon: The Bolt
+struct KnockdownFelCannonTheBolt : public SpellScript
+{
+    void OnEffectExecute(Spell* spell, SpellEffectIndex /*effIdx*/) const override
+    {
+        if (Unit* flakTarget = spell->GetUnitTarget())
+        {
+            flakTarget->CastSpell(nullptr, SPELL_FEL_FLAK_FIRE, TRIGGERED_OLD_TRIGGERED);
+            flakTarget->CastSpell(nullptr, SPELL_FEL_FLAK_FIRE_AREA, TRIGGERED_OLD_TRIGGERED);
+        }
+    }
+};
+
 void AddSC_blades_edge_mountains()
 {
     Script* pNewScript = new Script;
@@ -3513,6 +3632,11 @@ void AddSC_blades_edge_mountains()
     pNewScript->RegisterSelf();
 
     pNewScript = new Script;
+    pNewScript->Name = "mob_fel_flak_cannon";
+    pNewScript->GetAI = &GetNewAIInstance<mob_fel_flak_cannonAI>;
+    pNewScript->RegisterSelf();
+
+    pNewScript = new Script;
     pNewScript->Name = "at_vindicator_vuuleen";
     pNewScript->pAreaTrigger = &AreaTrigger_at_vindicator_vuuleen;
     pNewScript->RegisterSelf();
@@ -3524,4 +3648,9 @@ void AddSC_blades_edge_mountains()
     RegisterSpellScript<Soaring>("spell_soaring");
     RegisterSpellScript<CoaxMarmot>("spell_coax_marmot");
     RegisterSpellScript<ProtovoltaicMagnetoCollector>("spell_protovoltaic_magneto_collector");
+    RegisterSpellScript<KnockdownFelCannonAggroCheck>("spell_knockdown_fel_cannon_aggro_check");
+    RegisterSpellScript<KnockdownFelCannonAggroBurst>("spell_knockdown_fel_cannon_aggro_burst");
+    RegisterSpellScript<KnockdownFelCannonChooseLoc>("spell_knockdown_fel_cannon_choose_loc");
+    RegisterSpellScript<KnockdownFelCannonBoltPair>("spell_knockdown_fel_cannon_bolt_pair");
+    RegisterSpellScript<KnockdownFelCannonTheBolt>("spell_knockdown_fel_cannon_the_bolt");
 }

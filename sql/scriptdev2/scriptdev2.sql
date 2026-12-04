@@ -587,6 +587,7 @@ UPDATE creature_template SET ScriptName='npc_bashir_flesh_fiend' WHERE entry IN(
 UPDATE creature_template SET ScriptName='npc_disruptor_tower' WHERE entry IN(23250);
 UPDATE creature_template SET ScriptName='npc_grand_collector' WHERE entry IN(23333);
 UPDATE gameobject_template SET ScriptName='go_nether_drake_egg_trap' WHERE entry=184958;
+UPDATE creature_template SET ScriptName='mob_fel_flak_cannon' WHERE entry=23082;
 UPDATE creature_template SET ScriptName='npc_doomguard_punisher' WHERE entry IN(23113);
 UPDATE creature_template SET ScriptName='npc_shivan_assassin' WHERE entry IN(23220);
 UPDATE creature_template SET ScriptName='npc_eye_of_shartuul' WHERE entry IN(23228);

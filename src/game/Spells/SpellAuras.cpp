@@ -1767,8 +1767,6 @@ void Aura::TriggerSpell()
 //                    case 39974: break;
 //                    // Simon Game Pre-game timer
 //                    case 40041: break;
-//                    // Knockdown Fel Cannon: The Aggro Check Aura
-//                    case 40113: break;
                     case 40157:                             // Spirit Lance - Teron Gorefiend - Remove stack on tick
                         target->RemoveAuraStack(40157);
                         return;
@@ -8780,8 +8778,6 @@ void Aura::PeriodicDummyTick()
                     target->AI()->SendAIEvent(AI_EVENT_CUSTOM_A, target, target);
                     return;
 //              case 40084: break;
-//              // Knockdown Fel Cannon: break; The Aggro Burst
-//              case 40119: break;
 //              // Old Mount Spell
 //              case 40154: break;
 //              // Magnetic Pull

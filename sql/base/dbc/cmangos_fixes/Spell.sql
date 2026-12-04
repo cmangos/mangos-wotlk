@@ -1171,6 +1171,14 @@ INSERT INTO `spell_template` (`Id`, `Attributes`, `CastingTimeIndex`, `DurationI
 INSERT INTO `spell_template` (`Id`, `Attributes`, `CastingTimeIndex`, `procChance`, `Effect1`, `EffectImplicitTargetA1`, `SpellIconID`, `SpellName`, `DmgMultiplier1`, `DmgMultiplier2`, `DmgMultiplier3`,`IsServerSide`) VALUES
 ('40200', '150995200', '1', '101', '3', '1', '1', 'Bombing Run: Remove See Invisibility', '1', '1', '1','2');
 
+-- Knockdown Fel Cannon: The Aggro Check Aura triggers The Aggro Check every 5 seconds
+UPDATE `spell_template` SET `EffectTriggerSpell1`=40112 WHERE `Id`=40113;
+
+-- Cast by c.23076 'Legion Flak Cannon' at the location chosen by Knockdown Fel Cannon: Choose Loc (40056)
+-- Name and duration are not official
+INSERT INTO `spell_template` (`Id`, `Attributes`, `CastingTimeIndex`, `DurationIndex`, `rangeIndex`, `Effect1`, `EffectImplicitTargetA1`, `EffectMiscValue1`, `EffectMiscValueB1`, `SpellIconID`, `SpellName`, `IsServerSide`) VALUES
+('40068', '384', '1', '18', '13', '28', '18', '23082', '64', '1', 'Knockdown Fel Cannon: Summon Flak Target', '1');
+
 -- Netherspite roar should never be interruptible - likely blizz copy paste - verified with retail
 UPDATE spell_template SET InterruptFlags=0 WHERE Id IN(38684);
 
