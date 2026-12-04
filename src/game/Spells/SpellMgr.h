@@ -892,6 +892,14 @@ inline bool IsSpellEffectsDamage(SpellEntry const& spellInfo, uint8 effectMask =
     return true;
 }
 
+inline bool IsSpellWithDamageEffect(SpellEntry const& spellInfo)
+{
+    for (uint32 i = EFFECT_INDEX_0; i < MAX_EFFECT_INDEX; ++i)
+        if (spellInfo.Effect[i] && IsSpellEffectDamage(spellInfo, SpellEffectIndex(i)))
+            return true;
+    return false;
+}
+
 inline bool IsBinarySpell(SpellEntry const& spellInfo, uint8 effectMask = EFFECT_MASK_ALL)
 {
     // Spell is considered binary if:

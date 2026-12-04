@@ -4227,6 +4227,10 @@ SpellAuraProcResult Unit::HandleModDamagePercentDoneAuraProc(ProcExecutionData& 
     std::array<int32, MAX_EFFECT_INDEX>& basepoints = data.basepoints;
     int32 triggeredSpellId = data.triggeredSpellId;
 
+    // the charges of a damage done modifier are only used by spells that deal damage
+    if (triggeredByAura->GetHolder()->GetAuraCharges() > 0 && spellInfo && !IsSpellWithDamageEffect(*spellInfo))
+        return SPELL_AURA_PROC_CANT_TRIGGER;
+
     // Aspect of the Viper
     if (spellProto->SpellFamilyName == SPELLFAMILY_HUNTER && spellProto->SpellFamilyFlags & uint64(0x4000000000000))
     {
