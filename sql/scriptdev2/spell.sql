@@ -1119,6 +1119,7 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (60775,'spell_increased_spell_damage_done_dummy'),
 (60776,'spell_claw_swipe'),
 (60779,'spell_increased_healing_done_dummy'),
+(60797,'spell_increased_spell_damage_done_dummy'),
 (60831,'spell_alumeths_remains'),
 (60864,'spell_jaws_of_death'),
 (60929,'spell_loatheb_prewarn'),
