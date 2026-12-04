@@ -145,12 +145,14 @@ struct npc_shaheenAI : public npc_escortAI, private DialogueHelper
         switch (pSummoned->GetEntry())
         {
             case NPC_SHADOW_LORD_XIRAXIS:
+                if (!m_creature->IsAlive())
+                    break;
                 StartNextDialogueText(NPC_ENGINEER_SHAEEN);
                 m_creature->HandleEmote(EMOTE_ONESHOT_ROAR);
                 break;
             default:
                 --m_uiSummonCount;
-                if (!m_uiSummonCount)
+                if (!m_uiSummonCount && m_creature->IsAlive())
                 {
                     SetEscortPaused(false);
                     m_creature->HandleEmote(EMOTE_STATE_NONE);

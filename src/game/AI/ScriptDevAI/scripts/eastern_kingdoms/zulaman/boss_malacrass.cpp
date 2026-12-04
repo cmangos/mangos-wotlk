@@ -335,6 +335,9 @@ struct boss_malacrassAI : public CombatAI
 
     void SummonedCreatureJustDied(Creature* /*summoned*/) override
     {
+        if (!m_creature->IsAlive())
+            return;
+
         switch (urand(0, 2))
         {
             case 0: DoScriptText(SAY_ADD_DIED1, m_creature); break;

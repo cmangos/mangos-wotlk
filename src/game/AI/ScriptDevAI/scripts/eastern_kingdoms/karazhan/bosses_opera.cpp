@@ -138,7 +138,7 @@ struct boss_dorotheeAI : public CombatAI
 
     void SummonedCreatureJustDied(Creature* pSummoned) override
     {
-        if (pSummoned->GetEntry() == NPC_TITO)
+        if (pSummoned->GetEntry() == NPC_TITO && m_creature->IsAlive())
             DoBroadcastText(SAY_DOROTHEE_TITO_DEATH, m_creature);
     }
 

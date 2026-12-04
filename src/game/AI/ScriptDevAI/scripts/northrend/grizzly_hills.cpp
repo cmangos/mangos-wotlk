@@ -444,6 +444,9 @@ struct npc_emilyAI : public npc_escortAI
 
     void SummonedCreatureJustDied(Creature* pSummoned) override
     {
+        if (!m_creature->IsAlive())
+            return;
+
         switch (pSummoned->GetEntry())
         {
             case NPC_RAVENOUS_WORG:
