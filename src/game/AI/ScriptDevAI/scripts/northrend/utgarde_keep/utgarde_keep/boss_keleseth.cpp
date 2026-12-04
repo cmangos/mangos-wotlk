@@ -126,13 +126,13 @@ struct mob_vrykul_skeletonAI : public ScriptedAI
             return;
         }
 
-        if (m_creature->GetHealth() < uiDamage)
+        if (m_creature->GetHealth() <= uiDamage)
         {
             // start faking death
             uiDamage = 0;
             m_uiReviveTimer = 6000;
             m_creature->SetTarget(nullptr);
-            m_creature->SetHealth(0);
+            m_creature->SetHealth(1);
             m_creature->RemoveAllAurasOnDeath();
             m_creature->GetMotionMaster()->Clear();
             m_creature->SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_DEAD);
