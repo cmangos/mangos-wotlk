@@ -355,7 +355,7 @@ void LoadHunterScripts()
     RegisterSpellScript<Misdirection>("spell_misdirection");
     RegisterSpellScript<ExposeWeakness>("spell_expose_weakness");
     RegisterSpellScript<WyvernSting>("spell_wyvern_sting");
-    RegisterSpellScript<Disengage>("spell_disengage");
+    RegisterSpellScript<Disengage>("spell_disengage_hunter");
     RegisterSpellScript<RoarOfSacrifice>("spell_roar_of_sacrifice");
     RegisterSpellScript<RapidRecuperationPeriodic>("spell_rapid_recuperation_periodic");
     RegisterSpellScript<RapidKilling>("spell_rapid_killing");

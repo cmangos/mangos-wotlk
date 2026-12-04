@@ -1141,7 +1141,7 @@ struct DeathPactDk : public SpellScript
 
 void LoadDeathKnightScripts()
 {
-    RegisterSpellScript<ScourgeStrike>("spell_scourge_strike");
+    RegisterSpellScript<ScourgeStrike>("spell_scourge_strike_dk");
     RegisterSpellScript<RaiseDeadDk>("spell_dk_raise_dead");
     RegisterSpellScript<DeathCoilDK>("spell_dk_death_coil");
     RegisterSpellScript<UnholyBlightDK>("spell_dk_unholy_blight");
