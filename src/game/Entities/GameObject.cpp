@@ -128,8 +128,7 @@ void GameObject::AddToWorld()
             GetMap()->AddDbGuidObject(this);
     }
 
-    if (m_model)
-        GetMap()->InsertGameObjectModel(*m_model);
+    AddModelToMap();
 
     WorldObject::AddToWorld();
 
