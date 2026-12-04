@@ -1057,6 +1057,7 @@ class Spell
         bool IsAliveUnitPresentInTargetList();
         bool IsValidDeadOrAliveTarget(Unit const* unit) const;
         SpellCastResult CanOpenLock(SpellEffectIndex effIndex, uint32 lockid, SkillType& skillId, int32& reqSkillValue, int32& skillValue);
+        bool IsOpenLockEffectTarget(GameObject const* go) const;
         void ProcSpellAuraTriggers();
         bool CanExecuteTriggersOnHit(uint8 effMask, SpellEntry const* triggeredByAura, bool auraTarget) const;
         uint64 CalculateDelayMomentForDst() const;

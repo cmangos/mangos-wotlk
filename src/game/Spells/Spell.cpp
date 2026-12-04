@@ -8675,6 +8675,31 @@ bool SpellEvent::IsDeletable() const
     return m_Spell->IsDeletable();
 }
 
+bool Spell::IsOpenLockEffectTarget(GameObject const* go) const
+{
+    for (auto const& ihit : m_UniqueGOTargetInfo)
+    {
+        if (ihit.targetGUID != go->GetObjectGuid())
+            continue;
+
+        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            if (!(ihit.effectMask & (1 << i)))
+                continue;
+
+            switch (m_spellInfo->Effect[i])
+            {
+                case SPELL_EFFECT_OPEN_LOCK:
+                    return true;
+                default:
+                    break;
+            }
+        }
+        return false;
+    }
+    return false;
+}
+
 SpellCastResult Spell::CanOpenLock(SpellEffectIndex effIndex, uint32 lockId, SkillType& skillId, int32& reqSkillValue, int32& skillValue)
 {
     if (!lockId)                                            // possible case for GO and maybe for items.
