@@ -639,7 +639,6 @@ void GameObject::Update(const uint32 diff)
                     }
 
                     SetGoState(GO_STATE_READY);
-                    // research - 185861 needs to be able to despawn as well TODO: fixup
 
                     // any return here in case battleground traps
                     break;
