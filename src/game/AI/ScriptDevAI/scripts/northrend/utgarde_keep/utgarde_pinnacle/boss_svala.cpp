@@ -101,10 +101,11 @@ struct boss_svalaAI : public CombatAI
 
     void Aggro(Unit* /*pWho*/) override
     {
+        m_creature->SetHover(true);
         m_creature->SetLevitate(false);
         DoScriptText(SAY_AGGRO, m_creature);
 
-        m_creature->SetAnimTier(AnimTier::Ground);
+        m_creature->SetAnimTier(AnimTier::Hover);
     }
 
     void JustSummoned(Creature* pSummoned) override
@@ -139,6 +140,7 @@ struct boss_svalaAI : public CombatAI
     void JustDied(Unit* /*pKiller*/) override
     {
         DoScriptText(SAY_DEATH, m_creature);
+        m_creature->SetHover(false);
 
         if (m_instance)
             m_instance->SetData(TYPE_SVALA, DONE);
