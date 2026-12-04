@@ -5617,7 +5617,13 @@ void Spell::CastTriggerSpells()
 void Spell::CastPreCastSpells(Unit* target)
 {
     for (SpellInfoList::const_iterator si = m_preCastSpells.begin(); si != m_preCastSpells.end(); ++si)
-        m_caster->CastSpell(target, (*si), TRIGGERED_OLD_TRIGGERED, GetCastItem());
+    {
+        // a pre-cast spell that can only target its caster is cast by each target on itself
+        if (target != m_caster && IsOnlySelfTargeting(*si))
+            target->CastSpell(target, (*si), TRIGGERED_OLD_TRIGGERED);
+        else
+            m_caster->CastSpell(target, (*si), TRIGGERED_OLD_TRIGGERED, GetCastItem());
+    }
 }
 
 Unit* Spell::GetPrefilledUnitTargetOrUnitTarget(SpellEffectIndex effIndex) const
