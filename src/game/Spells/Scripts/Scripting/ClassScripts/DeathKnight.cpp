@@ -372,12 +372,12 @@ struct CryptFeverServerside : public AuraScript
 };
 
 // 42650 - Army of the Dead
-struct ArmyOfTheDead : public AuraScript
+struct ArmyOfTheDeadDK : public AuraScript
 {
     int32 OnAuraValueCalculate(AuraCalcData& data, int32 value) const override
     {
         if (data.effIdx == EFFECT_INDEX_1)
-            value = data.target->GetParryChance() + data.target->GetDodgeChance();
+            value = -int32(data.target->GetParryChance() + data.target->GetDodgeChance());
         return value;
     }
 };
@@ -1153,7 +1153,7 @@ void LoadDeathKnightScripts()
     RegisterSpellScript<ExplodeGhoulCorpseExplosion>("spell_explode_ghoul_corpse_explosion");
     RegisterSpellScript<DeathKnightDisease>("spell_death_knight_disease");
     RegisterSpellScript<CryptFeverServerside>("spell_crypt_fever_serverside");
-    RegisterSpellScript<ArmyOfTheDead>("spell_army_of_the_dead");
+    RegisterSpellScript<ArmyOfTheDeadDK>("spell_army_of_the_dead_dk");
     RegisterSpellScript<ArmyOfTheDeadGhoul>("spell_army_of_the_dead_ghoul");
     RegisterSpellScript<SuddenDoom>("spell_sudden_doom");
     RegisterSpellScript<WillOfTheNecropolis>("spell_will_of_the_necropolis");

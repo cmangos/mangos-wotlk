@@ -1430,7 +1430,7 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 
 -- Death Knight
 INSERT INTO spell_scripts(Id, ScriptName) VALUES
-(42650,'spell_army_of_the_dead'),
+(42650,'spell_army_of_the_dead_dk'),
 (42651,'spell_army_of_the_dead_ghoul'),
 (46584,'spell_dk_raise_dead'),
 (48743,'spell_death_pact_dk'),
