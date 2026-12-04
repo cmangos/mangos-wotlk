@@ -1118,7 +1118,6 @@ enum
     SPELL_SEAFORIUM_DEPTH_EXPLOSION         = 45502,
 };
 
-// Note: Creature is summoned as a TotemAI in the core. This script is required in order to tweak the creature's behavior
 struct npc_seaforium_depth_chargeAI : public Scripted_NoMovementAI
 {
     npc_seaforium_depth_chargeAI(Creature* pCreature) : Scripted_NoMovementAI(pCreature) { Reset(); }
