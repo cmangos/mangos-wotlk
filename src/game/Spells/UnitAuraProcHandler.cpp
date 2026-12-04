@@ -4219,10 +4219,9 @@ SpellAuraProcResult Unit::HandleAddFlatModifierAuraProc(ProcExecutionData& data)
     }
     else if (spellProto->Id == 53695 || spellProto->Id == 53696)   // Judgements of the Just
     {
-        if (!spellInfo)
-            return SPELL_AURA_PROC_FAILED;
-
-        if (spellInfo->Id != 54158)
+        // effect 0 procs from the Judgement damage spells (spell_proc_event family mask);
+        // effects 1 and 2 match Hammer of Justice and Seal of Justice through their own class masks
+        if (!spellInfo || triggeredByAura->GetEffIndex() != EFFECT_INDEX_0)
             return SPELL_AURA_PROC_FAILED;
 
         int bp = triggeredByAura->GetModifier()->m_amount;
