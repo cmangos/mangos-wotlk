@@ -11120,7 +11120,7 @@ uint32 Aura::CalculateAuraEffectValue(Unit* caster, Unit* /*target*/, SpellEntry
             if (spellProto->effectBonusCoefficient[effIdx] > 0)
             {
                 DoneActualBenefit = caster->SpellBaseHealingBonusDone(GetSpellSchoolMask(spellProto)) * spellProto->effectBonusCoefficient[effIdx];
-                DoneActualBenefit *= caster->CalculateLevelPenalty(spellProto);
+                DoneActualBenefit *= caster->CalculateLevelPenalty(spellProto, effIdx);
 
                 value += (int32)DoneActualBenefit;
             }

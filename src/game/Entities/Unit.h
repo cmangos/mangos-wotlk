@@ -2451,7 +2451,8 @@ class Unit : public WorldObject
 
         int32 CalculateAuraDuration(SpellEntry const* spellProto, uint32 effectMask, int32 duration, Unit const* caster);
 
-        float CalculateLevelPenalty(SpellEntry const* spellProto) const;
+        // effIdx: effect whose spell_template bonus coefficient is used, omitted for a coefficient set in code
+        float CalculateLevelPenalty(SpellEntry const* spellProto, SpellEffectIndex effIdx = SpellEffectIndex(MAX_EFFECT_INDEX)) const;
 
         void addFollower(FollowerReference* pRef) { m_FollowingRefManager.insertFirst(pRef); }
         void removeFollower(FollowerReference* /*pRef*/) { /* nothing to do yet */ }

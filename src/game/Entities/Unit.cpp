@@ -3162,22 +3162,27 @@ uint32 Unit::CalculateDamage(WeaponAttackType attType, bool normalized, uint8 in
     return urand((uint32)min_damage, (uint32)max_damage);
 }
 
-float Unit::CalculateLevelPenalty(SpellEntry const* spellProto) const
+float Unit::CalculateLevelPenalty(SpellEntry const* spellProto, SpellEffectIndex effIdx) const
 {
     uint32 spellLevel = spellProto->spellLevel;
     if (spellLevel <= 0 || !spellProto->maxLevel)
         return 1.0f;
 
-    float LvlPenalty = 0.0f;
-
-    if (spellLevel < 20)
-        LvlPenalty = (20.0f - spellLevel) * 3.75f;
     // a rank loses 5% of its bonus per caster level above its max level + 2
     float LvlFactor = (22.0f + float(spellProto->maxLevel) - float(GetLevel())) / 20.0f;
     if (LvlFactor > 1.0f)
         LvlFactor = 1.0f;
     else if (LvlFactor < 0.0f)
         LvlFactor = 0.0f;
+
+    // table coefficients already include the penalty of spells below level 20
+    if (effIdx < MAX_EFFECT_INDEX && spellProto->effectBonusCoefficient[effIdx] > 0)
+        return LvlFactor;
+
+    float LvlPenalty = 0.0f;
+
+    if (spellLevel < 20)
+        LvlPenalty = (20.0f - spellLevel) * 3.75f;
 
     return (100.0f - LvlPenalty) * LvlFactor / 100.0f;
 }
@@ -8178,7 +8183,7 @@ int32 Unit::SpellBonusWithCoeffs(SpellEntry const* spellProto, SpellEffectIndex 
 
     if (benefit)
     {
-        float LvlPenalty = CalculateLevelPenalty(spellProto);
+        float LvlPenalty = CalculateLevelPenalty(spellProto, effectIndex);
 
         // Spellmod SpellDamage
         if (coeff) // If something has 0 coeff to begin with, do not add spellmod

@@ -3927,7 +3927,10 @@ INSERT INTO spell_template(Id, Category, Dispel, Mechanic, Attributes, Attribute
 -- Bonus coeff fixes
 UPDATE spell_template SET EffectBonusCoefficient1=0.805338 WHERE Id IN(1463,8494,8495,10191,10192,10193,27131,43019,43020); -- Mana Shield
 UPDATE spell_template SET EffectBonusCoefficient1=0.07,EffectBonusCoefficientFromAP1=0.039 WHERE Id IN(25742); -- Seal of Righteousness
-UPDATE spell_template SET EffectBonusCoefficient1=3.85 WHERE Id IN(8026,8028,8029,10445,16343,16344,25488,58786,58787,58788); -- Flametongue Weapon Proc
+-- ranks below level 20 include the low level penalty, like the original coefficients
+UPDATE spell_template SET EffectBonusCoefficient1=3.85 WHERE Id IN(8029,10445,16343,16344,25488,58786,58787,58788); -- Flametongue Weapon Proc
+UPDATE spell_template SET EffectBonusCoefficient1=2.40625 WHERE Id IN(8026); -- Flametongue Weapon Proc Rank 1 (level 10)
+UPDATE spell_template SET EffectBonusCoefficient1=3.56125 WHERE Id IN(8028); -- Flametongue Weapon Proc Rank 2 (level 18)
 UPDATE spell_template SET EffectBonusCoefficient1=0.4729 WHERE Id IN(48181,59161,59163,59164); -- Haunt
 UPDATE spell_template SET EffectBonusCoefficient1=1.8 WHERE Id IN(31117); -- Unstable Affliction - Dispel component
 UPDATE spell_template SET EffectBonusCoefficient1=1.2 WHERE Id IN(64085); -- Vampiric Touch  component
