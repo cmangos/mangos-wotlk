@@ -352,6 +352,13 @@ struct npc_bone_spikeAI : public Scripted_NoMovementAI
 
     void UpdateAI(const uint32 uiDiff) override
     {
+        // the spikes do not outlive the encounter, whether Marrowgar dies or resets
+        if (m_pInstance && m_pInstance->GetData(TYPE_MARROWGAR) != IN_PROGRESS)
+        {
+            m_creature->ForcedDespawn();
+            return;
+        }
+
         if (!m_bHasImpaled)
         {
             if (m_creature->IsTemporarySummon())
