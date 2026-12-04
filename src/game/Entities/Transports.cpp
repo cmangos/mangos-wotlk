@@ -178,6 +178,7 @@ void Transport::LoadTransport(TransportTemplate const& transportTemplate, Map* m
     t->Object::AddToWorld();
 
     map->AddTransport(t);
+    t->AddModelToMap();
 
     t->SpawnPassengers();
 
