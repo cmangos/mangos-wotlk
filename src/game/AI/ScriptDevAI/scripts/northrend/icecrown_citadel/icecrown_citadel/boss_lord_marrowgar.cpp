@@ -339,8 +339,15 @@ struct npc_bone_spikeAI : public Scripted_NoMovementAI
         {
             // remove impale on death
             if (Unit* playerTarget = m_creature->GetSpawner())
-                playerTarget->RemoveAurasDueToSpell(SPELL_IMPALED);
+                playerTarget->RemoveAurasByCasterSpell(SPELL_IMPALED, m_creature->GetObjectGuid());
         }
+    }
+
+    void OnPassengerRide(Unit* passenger, bool boarded, uint8 /*seat*/) override
+    {
+        // Impaled has no duration and persists through death: it ends when the player leaves the spike
+        if (!boarded)
+            passenger->RemoveAurasByCasterSpell(SPELL_IMPALED, m_creature->GetObjectGuid());
     }
 
     void UpdateAI(const uint32 uiDiff) override
