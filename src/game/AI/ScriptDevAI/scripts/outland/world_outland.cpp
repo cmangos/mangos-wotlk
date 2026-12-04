@@ -668,6 +668,10 @@ struct world_map_outland : public ScriptedMap, public TimerManager
 
     void DespawnBashir(bool all)
     {
+        DisableTimer(BASHIR_ACTION_INTRO);
+        DisableTimer(BASHIR_ACTION_SPAWN_ENEMY);
+        DisableTimer(BASHIR_ACTION_ENEMY_ATTACK);
+        DisableTimer(BASHIR_ACTION_OUTRO);
         for (ObjectGuid guid : m_bashirSpawns)
             if (all || guid.GetEntry() != NPC_SKYGUARD_AETHER_TECH)
                 if (Creature* spawn = instance->GetCreature(guid))
@@ -1777,6 +1781,9 @@ struct world_map_outland : public ScriptedMap, public TimerManager
                 break;
             case NPC_GRAND_COLLECTOR:
                 FinishPhase(BASHIR_PHASE_3);
+                break;
+            case NPC_SKYGUARD_AETHER_TECH: // the raid fails without its Aether-Tech
+                DespawnBashir(true);
                 break;
             case NPC_FEL_EYE_STALK:
                 creature->RemoveAurasDueToSpell(SPELL_LEGION_RING_EYE_STALK_TRANSFORM);
