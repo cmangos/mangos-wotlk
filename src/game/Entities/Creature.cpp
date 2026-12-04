@@ -151,8 +151,7 @@ Creature::Creature(CreatureSubtype subtype) : Unit(),
     m_countSpawns(false),
     m_creatureGroup(nullptr), m_imposedCooldown(false), m_delayedPetSpells(false), m_delayedBoardingSpell(0), m_delayedBoardingSeat(-1),
     m_healthMultiplier(1.f), m_fixedMaxHealth(false), m_damageMultiplier(1.f), m_baseAP(0), m_baseRAP(0),
-    m_creatureInfo(nullptr), m_mountInfo(nullptr),
-    m_combatOnlyStealth(false)
+    m_creatureInfo(nullptr), m_mountInfo(nullptr)
 {
     m_valuesCount = UNIT_END;
 
