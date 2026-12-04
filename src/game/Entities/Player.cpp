@@ -8342,11 +8342,12 @@ void Player::_ApplyItemBonuses(ItemPrototype const* proto, uint8 slot, bool appl
         bool hasDamage = false;
         m_weaponDamageInfo.weapon[attType].lines = 0;
 
-        int32 extraDPS = 0;
+        // A dpsMod in ScalingStatValue gives the first damage line: the item data of such weapons has no damage
+        int32 extraDPS = ssv ? ssv->getDPSMod(proto->ScalingStatValue) : 0;
 
         for (int i = 0; i < MAX_ITEM_PROTO_DAMAGES; i++)
         {
-            if (proto->Damage[i].DamageMax == 0)
+            if (proto->Damage[i].DamageMax == 0 && (i != 0 || !extraDPS))
                 break;
 
             hasDamage = true;
@@ -8364,16 +8365,11 @@ void Player::_ApplyItemBonuses(ItemPrototype const* proto, uint8 slot, bool appl
                 m_weaponDamageInfo.weapon[attType].lines++;
 
                 // If set dpsMod in ScalingStatValue use it for min (70% from average), max (130% from average) damage
-                if (ssv && school == SPELL_SCHOOL_NORMAL)
+                if (i == 0 && extraDPS)
                 {
-                    if (uint32 extra = ssv->getDPSMod(proto->ScalingStatValue))
-                    {
-                        extraDPS += extra;
-
-                        float average = extra * proto->Delay / 1000.0f;
-                        minDamage = 0.7f * average;
-                        maxDamage = 1.3f * average;
-                    }
+                    float average = extraDPS * proto->Delay / 1000.0f;
+                    minDamage = 0.7f * average;
+                    maxDamage = 1.3f * average;
                 }
             }
 
