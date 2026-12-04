@@ -438,7 +438,8 @@ void instance_pinnacle::OnCreatureEvade(Creature* pCreature)
         case NPC_YMIRJAR_WITCH_DOCTOR:
         case NPC_YMIRJAR_HARPOONER:
             // Handle Skadi gauntlet reset. Used instead of using spell 49308
-            SetData(TYPE_SKADI, FAIL);
+            if (GetData(TYPE_SKADI) != DONE)
+                SetData(TYPE_SKADI, FAIL);
             break;
     }
 }
@@ -520,6 +521,7 @@ void instance_pinnacle::Update(uint32 const uiDiff)
             if (Creature* pSkadi = GetSingleCreatureFromStorage(NPC_SKADI))
                 pSkadi->Respawn();
 
+            SetData(TYPE_SKADI, NOT_STARTED);
             m_uiSkadiResetTimer = 0;
         }
         else

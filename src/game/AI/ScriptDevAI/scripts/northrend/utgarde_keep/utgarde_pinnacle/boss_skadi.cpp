@@ -154,7 +154,7 @@ struct boss_skadiAI : public CombatAI
     void JustReachedHome() override
     {
         if (m_instance)
-            m_instance->SetData(TYPE_SKADI, NOT_STARTED);
+            m_instance->SetData(TYPE_SKADI, FAIL);
     }
 
     void Aggro(Unit* /*who*/) override
