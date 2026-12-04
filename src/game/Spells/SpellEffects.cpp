@@ -10316,8 +10316,9 @@ void Spell::EffectScriptEffect(SpellEffectIndex eff_idx)
                         //}
                     }
 
-                    if (spellId)
-                        m_caster->CastCustomSpell(target, spellId, &basePoint, nullptr, nullptr, TRIGGERED_NONE);
+                    // a triggered cast ignores cooldowns: the 1 minute cooldown of the Scorpid effect is checked here
+                    if (spellId && m_caster->IsSpellReady(spellId))
+                        m_caster->CastCustomSpell(target, spellId, &basePoint, nullptr, nullptr, TRIGGERED_OLD_TRIGGERED);
 
                     return;
                 }
