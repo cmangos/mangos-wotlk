@@ -4290,7 +4290,7 @@ SpellAuraProcResult Unit::HandleModDamagePercentDoneAuraProc(ProcExecutionData& 
         triggeredSpellId = 34075;
     }
     // Arcane Blast
-    else if (spellProto->Id == 36032 && spellProto->SpellFamilyName == SPELLFAMILY_MAGE && spellProto->SpellIconID == 2294)
+    else if (spellProto->Id == 36032 && spellInfo && spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && spellInfo->SpellIconID == 2294)
         // prevent proc from self(spell that triggered this aura)
         return SPELL_AURA_PROC_FAILED;
 
