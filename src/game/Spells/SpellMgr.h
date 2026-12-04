@@ -1749,6 +1749,21 @@ inline bool IsChanneledSpell(SpellEntry const* spellInfo)
     return spellInfo->HasAttribute(SPELL_ATTR_EX_IS_CHANNELED) || spellInfo->HasAttribute(SPELL_ATTR_EX_IS_SELF_CHANNELED);
 }
 
+// part of the duration of a channel taken by one period of its aura that casts the given spell, 1 without such an aura
+inline float GetPeriodicTriggerShare(SpellEntry const* channelInfo, uint32 triggeredSpellId)
+{
+    int32 duration = GetSpellDuration(channelInfo);
+    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        if (channelInfo->EffectApplyAuraName[i] == SPELL_AURA_PERIODIC_TRIGGER_SPELL && channelInfo->EffectTriggerSpell[i] == triggeredSpellId)
+        {
+            int32 period = int32(channelInfo->EffectAmplitude[i]);
+            return period > 0 && period < duration ? float(period) / duration : 1.f;
+        }
+    }
+    return 1.f;
+}
+
 inline bool IsNeedCastSpellAtFormApply(SpellEntry const* spellInfo, ShapeshiftForm form)
 {
     if ((!spellInfo->HasAttribute(SPELL_ATTR_PASSIVE) && !spellInfo->HasAttribute(SPELL_ATTR_DO_NOT_DISPLAY)) || !form)

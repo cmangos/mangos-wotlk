@@ -824,25 +824,31 @@ Unit::SpellProcEventTriggerCheck Unit::IsTriggeredAtSpellProcEvent(ProcExecution
         if (!holder->IsProcReady(GetMap()->GetCurrentClockTime()))
             return SpellProcEventTriggerCheck::SPELL_PROC_TRIGGER_FAILED;
 
-        // the spells cast by a channel share one roll while it lasts, made by the first of them to get here
+        // the spells cast by a channel share its chance: with a proc cooldown, the first of them to get here makes the one roll of
+        // the channel while it lasts; without one, each of them rolls with the chance divided by the number of periods of the channel
         if (data.spell)
         {
             SpellEntry const* channelInfo = data.spell->GetTriggeredByAuraSpellInfo();
             if (channelInfo && IsChanneledSpell(channelInfo))
             {
-                Unit* caster = data.spell->GetCaster();
-                Spell* channel = caster ? caster->GetCurrentSpell(CURRENT_CHANNELED_SPELL) : nullptr;
-                if (!channel || channel->m_spellInfo->Id != channelInfo->Id)
-                    return SpellProcEventTriggerCheck::SPELL_PROC_TRIGGER_FAILED;
+                if (spellProcEvent && spellProcEvent->cooldown)
+                {
+                    Unit* caster = data.spell->GetCaster();
+                    Spell* channel = caster ? caster->GetCurrentSpell(CURRENT_CHANNELED_SPELL) : nullptr;
+                    if (!channel || channel->m_spellInfo->Id != channelInfo->Id)
+                        return SpellProcEventTriggerCheck::SPELL_PROC_TRIGGER_FAILED;
 
-                for (uint8 i = 0; i < MAX_EFFECT_INDEX; ++i)
-                    if (Aura* aura = holder->m_auras[i])
-                        if (channel->IsAuraProcced(aura))
-                            return SpellProcEventTriggerCheck::SPELL_PROC_TRIGGER_FAILED;
+                    for (uint8 i = 0; i < MAX_EFFECT_INDEX; ++i)
+                        if (Aura* aura = holder->m_auras[i])
+                            if (channel->IsAuraProcced(aura))
+                                return SpellProcEventTriggerCheck::SPELL_PROC_TRIGGER_FAILED;
 
-                for (uint8 i = 0; i < MAX_EFFECT_INDEX; ++i)
-                    if (Aura* aura = holder->m_auras[i])
-                        channel->RegisterAuraProc(aura);
+                    for (uint8 i = 0; i < MAX_EFFECT_INDEX; ++i)
+                        if (Aura* aura = holder->m_auras[i])
+                            channel->RegisterAuraProc(aura);
+                }
+                else
+                    chance *= GetPeriodicTriggerShare(channelInfo, data.spell->m_spellInfo->Id);
             }
         }
     }
