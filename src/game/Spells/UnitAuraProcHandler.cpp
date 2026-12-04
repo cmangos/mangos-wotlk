@@ -4201,9 +4201,9 @@ SpellAuraProcResult Unit::HandleMechanicImmuneResistanceAuraProc(ProcExecutionDa
 
 SpellAuraProcResult Unit::HandleModDamageFromCasterAuraProc(ProcExecutionData& data)
 {
-    Unit* pVictim = data.victim; Aura* triggeredByAura = data.triggeredByAura;
+    Unit* pVictim = data.target; Aura* triggeredByAura = data.triggeredByAura;
     // Compare casters
-    return triggeredByAura->GetCasterGuid() == pVictim->GetObjectGuid() ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
+    return (pVictim && triggeredByAura->GetCasterGuid() == pVictim->GetObjectGuid()) ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
 }
 
 SpellAuraProcResult Unit::HandleAddFlatModifierAuraProc(ProcExecutionData& data)
