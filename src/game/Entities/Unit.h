@@ -2719,6 +2719,9 @@ class Unit : public WorldObject
 
         explicit Unit();
 
+        // Root movement flags of a unit that no client controls, set in place with no packet
+        void SetMoveRootFlags(bool state);
+
         void _UpdateSpells(uint32 time);
         void _UpdateAutoRepeatSpell();
         bool m_AutoRepeatFirstCast;
