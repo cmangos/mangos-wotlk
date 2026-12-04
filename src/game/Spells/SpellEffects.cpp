@@ -6259,14 +6259,24 @@ bool Spell::DoSummonTotem(CreatureSummonPositions& list, SpellEffectIndex eff_id
     if (m_caster->IsImmuneToPlayer())
         pTotem->SetImmuneToPlayer(true);
 
-    if (m_caster->IsPvP())
-        pTotem->SetPvP(true);
+    // a player's totem has exactly its owner's PvP state, whatever its template addon sets
+    if (m_caster->IsPlayerControlled())
+    {
+        pTotem->SetPvP(m_caster->IsPvP());
+        pTotem->SetPvPFreeForAll(m_caster->IsPvPFreeForAll());
+        pTotem->SetPvPSanctuary(m_caster->IsPvPSanctuary());
+    }
+    else
+    {
+        if (m_caster->IsPvP())
+            pTotem->SetPvP(true);
 
-    if (m_caster->IsPvPFreeForAll())
-        pTotem->SetPvPFreeForAll(true);
+        if (m_caster->IsPvPFreeForAll())
+            pTotem->SetPvPFreeForAll(true);
 
-    if (m_caster->IsPvPSanctuary())
-        pTotem->SetPvPSanctuary(true);
+        if (m_caster->IsPvPSanctuary())
+            pTotem->SetPvPSanctuary(true);
+    }
 
     // sending SMSG_TOTEM_CREATED before add to map (done in Summon)
     if (slot < MAX_TOTEM_SLOT && m_caster->IsPlayer())
