@@ -283,7 +283,6 @@ struct world_map_outland : public ScriptedMap, public TimerManager
     GuidVector m_bashirSpawns;
     GuidVector m_bashirEnemySpawns;
     GuidVector m_bashirEnemyWaveSpawns;
-    Creature* m_apprentice;
     uint32 m_bashirIntroStage;
     uint32 m_deadTowerCounter;
     uint32 m_bashirKillCounter;
@@ -528,16 +527,17 @@ struct world_map_outland : public ScriptedMap, public TimerManager
 
     void StartBashirLandingEvent()
     {
-        if (!m_apprentice) // his grid wasnt loaded yet and autoload isnt on for performance reasons
+        Creature* apprentice = GetSingleCreatureFromStorage(NPC_AETHER_TECH_APPRENTICE, true);
+        if (!apprentice) // its grid wasnt loaded yet and autoload isnt on for performance reasons
             return;
         m_bashirIntroStage = 0;
-        m_apprentice->SummonCreature(NPC_SKYGUARD_AETHER_TECH,  bashirSpawnPositions[0][0], bashirSpawnPositions[0][1], bashirSpawnPositions[0][2], bashirSpawnPositions[0][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
-        Creature* ranger = m_apprentice->SummonCreature(NPC_SKYGUARD_RANGER,      bashirSpawnPositions[1][0], bashirSpawnPositions[1][1], bashirSpawnPositions[1][2], bashirSpawnPositions[1][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
+        apprentice->SummonCreature(NPC_SKYGUARD_AETHER_TECH,  bashirSpawnPositions[0][0], bashirSpawnPositions[0][1], bashirSpawnPositions[0][2], bashirSpawnPositions[0][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
+        Creature* ranger = apprentice->SummonCreature(NPC_SKYGUARD_RANGER,      bashirSpawnPositions[1][0], bashirSpawnPositions[1][1], bashirSpawnPositions[1][2], bashirSpawnPositions[1][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
         ranger->AI()->SendAIEvent(AI_EVENT_CUSTOM_A, ranger, ranger, 2);
-        ranger = m_apprentice->SummonCreature(NPC_SKYGUARD_RANGER,      bashirSpawnPositions[2][0], bashirSpawnPositions[2][1], bashirSpawnPositions[2][2], bashirSpawnPositions[2][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
+        ranger = apprentice->SummonCreature(NPC_SKYGUARD_RANGER,      bashirSpawnPositions[2][0], bashirSpawnPositions[2][1], bashirSpawnPositions[2][2], bashirSpawnPositions[2][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
         ranger->AI()->SendAIEvent(AI_EVENT_CUSTOM_A, ranger, ranger, 3);
-        m_apprentice->SummonCreature(NPC_SKYGUARD_LIEUTENANT, bashirSpawnPositions[3][0], bashirSpawnPositions[3][1], bashirSpawnPositions[3][2], bashirSpawnPositions[3][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
-        ranger = m_apprentice->SummonCreature(NPC_SKYGUARD_RANGER,      bashirSpawnPositions[4][0], bashirSpawnPositions[4][1], bashirSpawnPositions[4][2], bashirSpawnPositions[4][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
+        apprentice->SummonCreature(NPC_SKYGUARD_LIEUTENANT, bashirSpawnPositions[3][0], bashirSpawnPositions[3][1], bashirSpawnPositions[3][2], bashirSpawnPositions[3][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
+        ranger = apprentice->SummonCreature(NPC_SKYGUARD_RANGER,      bashirSpawnPositions[4][0], bashirSpawnPositions[4][1], bashirSpawnPositions[4][2], bashirSpawnPositions[4][3], TEMPSPAWN_CORPSE_TIMED_DESPAWN, 1000, true);
         ranger->AI()->SendAIEvent(AI_EVENT_CUSTOM_A, ranger, ranger, 4);
         m_bashirPhase = BASHIR_PHASE_START;
         m_deadTowerCounter = 0;
@@ -1599,7 +1599,7 @@ struct world_map_outland : public ScriptedMap, public TimerManager
                 m_bashirEnemySpawns.push_back(creature->GetObjectGuid());
                 break;
             case NPC_AETHER_TECH_APPRENTICE: // always spawned
-                m_apprentice = creature;
+                m_npcEntryGuidStore[creature->GetEntry()] = creature->GetObjectGuid();
                 creature->SetActiveObjectState(true);
                 break;
             case NPC_OBSIDIA:
