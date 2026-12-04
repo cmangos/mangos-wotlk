@@ -3679,7 +3679,7 @@ SpellCastResult Spell::cast(bool skipCheck)
                     AddPrecastSpell(67485);                 // Hand of Rekoning (no typos in name ;) )
             }
             // Divine Shield, Divine Protection or Hand of Protection
-            else if (m_spellInfo->SpellFamilyFlags & uint64(0x0000000000400080))
+            else if (m_spellInfo->Mechanic == MECHANIC_IMMUNE_SHIELD)
             {
                 AddPrecastSpell(25771);                     // Forbearance
                 AddPrecastSpell(61987);                     // Avenging Wrath Marker
