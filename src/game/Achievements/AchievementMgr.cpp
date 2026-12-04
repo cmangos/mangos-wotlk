@@ -1395,11 +1395,18 @@ void AchievementMgr::UpdateAchievementCriteria(AchievementCriteriaTypes type, ui
                 break;
             }
             case ACHIEVEMENT_CRITERIA_TYPE_OWN_ITEM:
-                // speedup for non-login case
-                if (miscvalue1 && achievementCriteria->own_item.itemID != miscvalue1)
+                // login case: the items still owned are a lower bound of the items obtained
+                if (!miscvalue1)
+                {
+                    change = GetPlayer()->GetItemCount(achievementCriteria->own_item.itemID, true);
+                    progressType = PROGRESS_HIGHEST;
+                    break;
+                }
+                // miscvalue1 = item_id, miscvalue2 = count of items obtained
+                if (achievementCriteria->own_item.itemID != miscvalue1)
                     continue;
-                change = GetPlayer()->GetItemCount(achievementCriteria->own_item.itemID, true);
-                progressType = PROGRESS_HIGHEST;
+                change = miscvalue2;
+                progressType = PROGRESS_ACCUMULATE;
                 break;
             case ACHIEVEMENT_CRITERIA_TYPE_WIN_RATED_ARENA:
             {
