@@ -3172,9 +3172,12 @@ float Unit::CalculateLevelPenalty(SpellEntry const* spellProto) const
 
     if (spellLevel < 20)
         LvlPenalty = (20.0f - spellLevel) * 3.75f;
-    float LvlFactor = (float(spellLevel) + 6.0f) / float(GetLevel());
+    // a rank loses 5% of its bonus per caster level above its max level + 2
+    float LvlFactor = (22.0f + float(spellProto->maxLevel) - float(GetLevel())) / 20.0f;
     if (LvlFactor > 1.0f)
         LvlFactor = 1.0f;
+    else if (LvlFactor < 0.0f)
+        LvlFactor = 0.0f;
 
     return (100.0f - LvlPenalty) * LvlFactor / 100.0f;
 }
