@@ -628,6 +628,7 @@ struct SummonDespawnOnSummonerDeath : public SpellScript
 };
 
 // 33953 - Spell Haste Healer Trinket
+// 37705 - Healing Discount
 // 45059 - Vessel of the Naaru
 struct SpellHasteHealerTrinket : public AuraScript
 {
