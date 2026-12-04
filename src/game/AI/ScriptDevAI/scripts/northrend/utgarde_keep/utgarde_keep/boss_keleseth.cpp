@@ -130,7 +130,7 @@ struct mob_vrykul_skeletonAI : public ScriptedAI
         {
             // start faking death
             uiDamage = 0;
-            m_uiReviveTimer = 6000;
+            m_uiReviveTimer = 18000;
             m_creature->SetTarget(nullptr);
             m_creature->SetHealth(1);
             m_creature->RemoveAllAurasOnDeath();
