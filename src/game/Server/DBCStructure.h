@@ -1647,6 +1647,16 @@ struct ScalingStatValuesEntry
         return 0;
     }
 
+    bool isTwoHandDPS(uint32 mask) const
+    {
+        if (mask & 0x7E00)
+        {
+            if (mask & 0x00000400) return true;             // weapon DPS 2H
+            if (mask & 0x00001000) return true;             // spellcaster DPS 2H
+        }
+        return false;
+    }
+
     uint32 getSpellBonus(uint32 mask) const
     {
         if (mask & 0x00008000)

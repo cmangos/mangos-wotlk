@@ -8364,12 +8364,13 @@ void Player::_ApplyItemBonuses(ItemPrototype const* proto, uint8 slot, bool appl
 
                 m_weaponDamageInfo.weapon[attType].lines++;
 
-                // If set dpsMod in ScalingStatValue use it for min (70% from average), max (130% from average) damage
+                // If set dpsMod in ScalingStatValue use it for min and max damage: 20% around the average for two-handed weapons, 30% for others
                 if (i == 0 && extraDPS)
                 {
                     float average = extraDPS * proto->Delay / 1000.0f;
-                    minDamage = 0.7f * average;
-                    maxDamage = 1.3f * average;
+                    float spread = ssv->isTwoHandDPS(proto->ScalingStatValue) ? 0.2f : 0.3f;
+                    minDamage = (1.0f - spread) * average;
+                    maxDamage = (1.0f + spread) * average;
                 }
             }
 
