@@ -536,7 +536,8 @@ bool Creature::UpdateEntry(uint32 Entry, const CreatureData* data /*=nullptr*/, 
     if (preserveHPAndPower)
     {
         uint32 healthPercent = GetHealthPercent();
-        SelectLevel(randomizeLevels ? USE_DEFAULT_DATABASE_LEVEL : GetLevel());
+        // a creature keeps its level when its entry changes, spawn data (game event, difficulty) draws a new one
+        SelectLevel(randomizeLevels && data ? USE_DEFAULT_DATABASE_LEVEL : GetLevel());
         SetHealthPercent(healthPercent);
     }
     else

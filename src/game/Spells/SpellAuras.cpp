@@ -2635,6 +2635,9 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
                             ((Creature*)target)->UpdateEntry(22243);
                         else
                             ((Creature*)target)->UpdateEntry(23386);
+                        // the aura picks the creature of the spawn, which gets the level of its own template
+                        ((Creature*)target)->SelectLevel();
+                        target->SetHealth(target->GetMaxHealth());
                         return;
                     }
                     case 43873:                             // Headless Horseman Laugh

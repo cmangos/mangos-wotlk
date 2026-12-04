@@ -172,6 +172,9 @@ struct npc_ethereum_prisonerAI : public ScriptedAI
             case EVENT_PRISON_GROUP: newEntry = npcStasisEntry[urand(0, countof(npcStasisEntry) - 1)]; break;
         }
         m_creature->UpdateEntry(newEntry);
+        // the released prisoner gets the level of its own template, not the one of the placeholder
+        m_creature->SelectLevel();
+        m_creature->SetHealth(m_creature->GetMaxHealth());
         switch (newEntry)
         {
             case NPC_FORGOSH:
