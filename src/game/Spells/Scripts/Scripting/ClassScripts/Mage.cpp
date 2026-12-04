@@ -252,6 +252,31 @@ struct FireballMage : public SpellScript
     }
 };
 
+// 5143 - Arcane Missiles
+struct ArcaneMissiles : public SpellScript, public AuraScript
+{
+    void OnSuccessfulStart(Spell* spell) const override
+    {
+        // the Arcane Blast stacks move to an aura that raises the damage of the missiles only
+        Unit* caster = spell->GetCaster();
+        SpellAuraHolder* arcaneBlast = caster->GetSpellAuraHolder(36032);
+        if (!arcaneBlast)
+            return;
+
+        uint32 stacks = arcaneBlast->GetStackAmount();
+        for (uint32 i = 0; i < stacks; ++i)
+            caster->CastSpell(caster, 33421, TRIGGERED_OLD_TRIGGERED);
+        caster->RemoveAurasDueToSpell(36032);
+    }
+
+    void OnApply(Aura* aura, bool apply) const override
+    {
+        // the missile damage bonus ends with the channel aura on the caster
+        if (!apply && aura->GetEffIndex() == EFFECT_INDEX_1)
+            aura->GetTarget()->RemoveAurasDueToSpell(33421);
+    }
+};
+
 // 11113 - Blast Wave
 struct BlastWaveMage : public SpellScript
 {
@@ -280,4 +305,5 @@ void LoadMageScripts()
     RegisterSpellScript<FrostboltMage>("spell_frostbolt_mage");
     RegisterSpellScript<FireballMage>("spell_fireball_mage");
     RegisterSpellScript<BlastWaveMage>("spell_blast_wave_mage");
+    RegisterSpellScript<ArcaneMissiles>("spell_arcane_missiles");
 }
