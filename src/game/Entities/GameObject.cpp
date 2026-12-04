@@ -2884,8 +2884,14 @@ void GameObject::TriggerSummoningRitual()
     if (spellId == 62330)                           // GO store nonexistent spell, replace by expected
         spellId = 61993;
 
+    // the spell that created the ritual triggers the spell completing it and can leave its costs to it
+    SpellEntry const* ritualSpellInfo = sSpellTemplate.LookupEntry<SpellEntry>(GetSpellId());
+    uint32 triggeredFlags = TRIGGERED_OLD_TRIGGERED | TRIGGERED_INSTANT_CAST;
+    if (ritualSpellInfo && ritualSpellInfo->HasAttribute(SPELL_ATTR_EX6_DO_NOT_CONSUME_RESOURCES))
+        triggeredFlags |= TRIGGERED_FORCE_COSTS;
+
     if (caster)
-        caster->CastSpell(sObjectMgr.GetPlayer(m_actionTarget), spellId, TRIGGERED_OLD_TRIGGERED | TRIGGERED_INSTANT_CAST, nullptr, nullptr, GetObjectGuid());
+        caster->CastSpell(sObjectMgr.GetPlayer(m_actionTarget), spellId, triggeredFlags, nullptr, nullptr, GetObjectGuid(), ritualSpellInfo);
 }
 
 void GameObject::TriggerDelayedAction()
