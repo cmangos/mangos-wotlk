@@ -292,18 +292,8 @@ void OutdoorPvPTF::UnlockZone()
     m_map.GetVariableManager().SetVariable(WORLD_STATE_TF_TIME_MIN_SECOND_DIGIT, 0);
     m_map.GetVariableManager().SetVariable(WORLD_STATE_TF_TIME_HOURS, 0);
 
-    for (GuidZoneMap::const_iterator itr = m_zonePlayers.begin(); itr != m_zonePlayers.end(); ++itr)
-    {
-        // Find player who is in main zone (Terokkar Forest) to get correct map reference
-        if (!itr->second)
-            continue;
-
-        if (Player* player = sObjectMgr.GetPlayer(itr->first))
-        {
-            ResetTowers(player);
-            break;
-        }
-    }
+    // reset the towers even if no player is in the zone
+    ResetTowers();
 }
 
 void OutdoorPvPTF::Update(uint32 diff)
@@ -382,11 +372,11 @@ void OutdoorPvPTF::LockTowers(const WorldObject* objRef)
 }
 
 // Handle towers reset when the timer expires
-void OutdoorPvPTF::ResetTowers(const WorldObject* objRef)
+void OutdoorPvPTF::ResetTowers()
 {
     for (uint8 i = 0; i < MAX_TF_TOWERS; ++i)
     {
-        if (GameObject* go = objRef->GetMap()->GetGameObject(m_towerBanners[i]))
+        if (GameObject* go = m_map.GetGameObject(m_towerBanners[i]))
         {
             go->SetCapturePointSlider(CAPTURE_SLIDER_MIDDLE, false);
             // visual update needed because banner still has artkit from previous owner
