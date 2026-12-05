@@ -815,8 +815,9 @@ class GameObject : public WorldObject
         void AddToWorld() override;
         void RemoveFromWorld() override;
 
+        // a zero rotation (the default) is built from the orientation ang, see SetLocalRotation
         virtual bool Create(uint32 dbGuid, uint32 guidlow, uint32 name_id, Map* map, uint32 phaseMask, float x, float y, float z, float ang,
-                    const QuaternionData & rotation = QuaternionData(), uint8 animprogress = GO_ANIMPROGRESS_DEFAULT, GOState go_state = GO_STATE_READY);
+                    const QuaternionData & rotation = QuaternionData(0, 0, 0, 0), uint8 animprogress = GO_ANIMPROGRESS_DEFAULT, GOState go_state = GO_STATE_READY);
 
         void Update(const uint32 diff) override;
         void Heartbeat() override;

@@ -90,7 +90,7 @@ class ElevatorTransport : public GenericTransport
 {
     public:
         bool Create(uint32 dbGuid, uint32 guidlow, uint32 name_id, Map* map, uint32 phaseMask, float x, float y, float z, float ang,
-            const QuaternionData& rotation = QuaternionData(), uint8 animprogress = GO_ANIMPROGRESS_DEFAULT, GOState go_state = GO_STATE_READY) override;
+            const QuaternionData& rotation = QuaternionData(0, 0, 0, 0), uint8 animprogress = GO_ANIMPROGRESS_DEFAULT, GOState go_state = GO_STATE_READY) override;
         void Update(const uint32 diff) override;
 
         void SetGoState(GOState state) override;
