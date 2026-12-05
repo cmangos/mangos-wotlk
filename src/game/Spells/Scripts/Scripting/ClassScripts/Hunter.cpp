@@ -319,6 +319,20 @@ struct ImprovedMendPet : public AuraScript
     }
 };
 
+// 2649 - Growl
+struct GrowlHunterPet : public SpellScript
+{
+    void OnCast(Spell* spell) const override
+    {
+        // Silverback: the pet heals itself on every Growl, hit or miss
+        Unit* caster = spell->GetCaster();
+        if (caster->HasAura(62765))
+            caster->CastSpell(nullptr, 62801, TRIGGERED_OLD_TRIGGERED);
+        else if (caster->HasAura(62764))
+            caster->CastSpell(nullptr, 62800, TRIGGERED_OLD_TRIGGERED);
+    }
+};
+
 // TODO: some evidence tbc pet growl scales with hunter AP
 
 // 19678 - Tame Adult Plainstrider
@@ -368,5 +382,6 @@ void LoadHunterScripts()
     RegisterSpellScript<ArcaneShotHunter>("spell_arcane_shot_hunter");
     RegisterSpellScript<RandomAggroSnakeTrap>("spell_random_aggro_snake_trap");
     RegisterSpellScript<ImprovedMendPet>("spell_improved_mend_pet");
+    RegisterSpellScript<GrowlHunterPet>("spell_growl_hunter_pet");
     RegisterSpellScript<TamingPetRodAura>("spell_taming_pet_rod");
 }
