@@ -238,6 +238,7 @@ struct npc_squad_leaderAI : public npc_escortAI
             case 27:
             {
                 // event complete
+                SetEscortPaused(true);
                 if (Player* pPlayer = GetPlayerForEscort())
                     m_creature->SetFacingToObject(pPlayer);
                 DoScriptText(SAY_EVENT_COMPLETE, m_creature);
@@ -256,8 +257,7 @@ struct npc_squad_leaderAI : public npc_escortAI
                     }
                 }
 
-                // set to pause and despawn on timer
-                SetEscortPaused(true);
+                // despawn on timer
                 m_creature->ForcedDespawn(10000);
                 break;
             }

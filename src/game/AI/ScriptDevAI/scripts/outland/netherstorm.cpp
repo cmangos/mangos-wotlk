@@ -1501,12 +1501,12 @@ struct npc_protectorate_demolitionistAI : public npc_escortAI
                 break;
             case 14:
                 DoScriptText(SAY_FINISH_2, m_creature);
+                SetEscortPaused(true);
                 if (Player* pPlayer = GetPlayerForEscort())
                 {
                     m_creature->SetFacingToObject(pPlayer);
                     pPlayer->RewardPlayerAndGroupAtEventExplored(QUEST_ID_DELIVERING_MESSAGE, m_creature);
                 }
-                SetEscortPaused(true);
                 m_uiEventTimer = 6000;
                 break;
         }

@@ -778,10 +778,10 @@ struct npc_thrall_old_hillsbradAI : public npc_escortAI, private DialogueHelper
                 break;
             case 38:
                 // wait for player input
+                SetEscortPaused(true);
                 if (Creature* pMount = m_creature->GetMap()->GetCreature(m_skarlocMountGuid))
                     m_creature->SetFacingToObject(pMount);
 
-                SetEscortPaused(true);
                 m_creature->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
                 break;
             // *** Escort event - Part II - road ***
