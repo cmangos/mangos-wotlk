@@ -2420,11 +2420,6 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
                         m_modifier.periodictime = 30 * IN_MILLISECONDS;
                         m_periodicTimer = m_modifier.periodictime;
                         return;
-                    case 7054:                              // Forsaken Skill
-                        m_isPeriodic = true;
-                        m_modifier.periodictime = 1 * IN_MILLISECONDS;
-                        m_periodicTimer = m_modifier.periodictime;
-                        break;
                     case 13139:                             // net-o-matic
                         // root to self part of (root_target->charge->root_self sequence
                         if (Unit* caster = GetCaster())

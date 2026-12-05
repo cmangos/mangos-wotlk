@@ -614,7 +614,7 @@ struct ForsakenSkill : public AuraScript
 {
     void OnPeriodicDummy(Aura* aura) const override
     {
-        // Possibly need cast one of them (but
+        // Each tick casts one of them
         // 7038 Forsaken Skill: Swords
         // 7039 Forsaken Skill: Axes
         // 7040 Forsaken Skill: Daggers
@@ -631,8 +631,7 @@ struct ForsakenSkill : public AuraScript
         // 7051 Forsaken Skill: Holy
         // 7053 Forsaken Skill: Shadow
         static uint32 forsakenSpells[] = { 7038,7039,7040,7041,7042,7043,7044,7045,7046,7047,7048,7049,7050,7051,7053 };
-        if (urand(0, 99) == 0)
-            aura->GetTarget()->CastSpell(nullptr, forsakenSpells[urand(0, 14)], TRIGGERED_OLD_TRIGGERED);
+        aura->GetTarget()->CastSpell(nullptr, forsakenSpells[urand(0, 14)], TRIGGERED_OLD_TRIGGERED);
     }
 };
 
