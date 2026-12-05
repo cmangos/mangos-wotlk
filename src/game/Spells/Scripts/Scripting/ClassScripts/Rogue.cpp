@@ -195,10 +195,7 @@ struct CheatingDeath : public AuraScript
 
     bool OnAffectCheck(Aura const* aura, SpellEntry const* spellInfo) const override
     {
-        if (spellInfo == nullptr)
-            return false;
-
-        SpellSchoolMask mask = SPELL_SCHOOL_MASK_NORMAL;
+        SpellSchoolMask mask = SPELL_SCHOOL_MASK_NORMAL; // melee auto-attacks have no spell
         if (spellInfo)
             mask = GetSpellSchoolMask(spellInfo);
         if (aura->GetModifier()->m_miscvalue & mask)
