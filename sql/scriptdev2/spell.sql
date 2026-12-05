@@ -524,6 +524,7 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (41545,'spell_soul_scream'),
 (40887,'spell_assist_bt'),
 (40892,'spell_fixate_bt'),
+(40081,'spell_free_friend'),
 (30745,'spell_target_fissures'),
 (30741,'spell_death_coil'),
 (34852,'spell_call_of_the_falcon'),

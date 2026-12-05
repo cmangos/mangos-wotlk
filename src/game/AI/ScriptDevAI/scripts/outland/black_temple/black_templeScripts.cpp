@@ -324,6 +324,52 @@ struct StormBlink : public SpellScript
     }
 };
 
+enum
+{
+    SAY_FREE_FRIEND_FEAR        = 20833,
+    SAY_FREE_FRIEND_SLEEP       = 20834,
+    SAY_FREE_FRIEND_CHARM       = 20835,
+    SAY_FREE_FRIEND_BANISH      = 20836,
+    SAY_FREE_FRIEND_POLYMORPH   = 20837,
+    SAY_FREE_FRIEND_ROOT        = 20839,
+};
+
+// Text naming the control the target is freed from, first match in this order
+static const std::pair<uint32, int32> aFreeFriendTexts[] =
+{
+    {convertEnumToFlag(MECHANIC_FEAR, MECHANIC_HORROR), SAY_FREE_FRIEND_FEAR},
+    {convertEnumToFlag(MECHANIC_SLEEP),                 SAY_FREE_FRIEND_SLEEP},
+    {convertEnumToFlag(MECHANIC_CHARM),                 SAY_FREE_FRIEND_CHARM},
+    {convertEnumToFlag(MECHANIC_BANISH),                SAY_FREE_FRIEND_BANISH},
+    {convertEnumToFlag(MECHANIC_POLYMORPH),             SAY_FREE_FRIEND_POLYMORPH},
+    {convertEnumToFlag(MECHANIC_ROOT, MECHANIC_SNARE),  SAY_FREE_FRIEND_ROOT},
+};
+
+struct FreeFriend : public SpellScript
+{
+    void OnEffectExecute(Spell* spell, SpellEffectIndex effIdx) const override
+    {
+        Unit* unitTarget = spell->GetUnitTarget();
+        if (!unitTarget || effIdx != EFFECT_INDEX_0)
+            return;
+
+        int32 textId = 0;
+        for (auto const& [mechanicMask, text] : aFreeFriendTexts)
+        {
+            if (unitTarget->HasMechanicMaskOrDispelMaskAura(0, mechanicMask, nullptr))
+            {
+                textId = text;
+                break;
+            }
+        }
+
+        unitTarget->RemoveAurasAtMechanicImmunity(IMMUNE_TO_INCAPACITATE_MASK, spell->m_spellInfo->Id);
+
+        if (textId)
+            DoBroadcastText(textId, spell->GetCaster(), unitTarget);
+    }
+};
+
 void AddSC_black_temple()
 {
     Script* pNewScript = new Script;
@@ -346,4 +392,5 @@ void AddSC_black_temple()
     RegisterSpellScript<AssistBT>("spell_assist_bt");
     RegisterSpellScript<FixateBT>("spell_fixate_bt");
     RegisterSpellScript<StormBlink>("spell_storm_blink");
+    RegisterSpellScript<FreeFriend>("spell_free_friend");
 }
