@@ -952,7 +952,13 @@ void WorldSession::BuildListAuctionItems(std::vector<AuctionEntry*> const& aucti
 
                 if (proto->Class == ITEM_CLASS_RECIPE)
                 {
-                    if (SpellEntry const* spell = sSpellTemplate.LookupEntry<SpellEntry>(proto->Spells[0].SpellId))
+                    // generic learning spell: the recipe teaches the spell in spell_2
+                    if (proto->Spells[0].SpellId == SPELL_ID_GENERIC_LEARN || proto->Spells[0].SpellId == SPELL_ID_GENERIC_LEARN_PET)
+                    {
+                        if (_player->HasSpell(proto->Spells[1].SpellId))
+                            continue;
+                    }
+                    else if (SpellEntry const* spell = sSpellTemplate.LookupEntry<SpellEntry>(proto->Spells[0].SpellId))
                     {
                         if (_player->HasSpell(spell->EffectTriggerSpell[EFFECT_INDEX_0]))
                             continue;
