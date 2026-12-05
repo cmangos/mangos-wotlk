@@ -211,10 +211,14 @@ struct boss_lord_marrowgarAI : public ScriptedAI
                 break;
             case PHASE_BONE_STORM_CHARGE:
 
-                // next charge to random enemy
+                // next charge to one of the two farthest players
                 if (m_uiBoneStormChargeTimer < uiDiff)
                 {
-                    if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0, nullptr, SELECT_FLAG_PLAYER))
+                    Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_FARTHEST_AWAY, urand(0, 1), nullptr, SELECT_FLAG_PLAYER);
+                    if (!pTarget)
+                        pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_FARTHEST_AWAY, 0, nullptr, SELECT_FLAG_PLAYER);
+
+                    if (pTarget)
                     {
                         float fX, fY, fZ;
                         pTarget->GetPosition(fX, fY, fZ);
