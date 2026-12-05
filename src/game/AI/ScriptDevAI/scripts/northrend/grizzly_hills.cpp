@@ -154,6 +154,7 @@ struct npc_harrison_jonesAI : public npc_escortAI
 
     ObjectGuid m_tecahunaGuid;
     ObjectGuid m_adarrahGuid;
+    ObjectGuid m_fireDoorGuid;
 
     uint32 m_uiActivateMummiesTimer;
 
@@ -166,6 +167,14 @@ struct npc_harrison_jonesAI : public npc_escortAI
         DoCleanChamberRoom();
 
         npc_escortAI::JustDied(pKiller);
+    }
+
+    void CorpseRemoved(uint32& uiRespawnDelay) override
+    {
+        // a failed escort despawns the creature without calling JustDied
+        DoCleanChamberRoom();
+
+        npc_escortAI::CorpseRemoved(uiRespawnDelay);
     }
 
     void ReceiveAIEvent(AIEventType eventType, Unit* /*pSender*/, Unit* pInvoker, uint32 uiMiscValue) override
@@ -211,8 +220,9 @@ struct npc_harrison_jonesAI : public npc_escortAI
     void DoCleanChamberRoom()
     {
         // open door
-        if (GameObject* pDoor = GetClosestGameObjectWithEntry(m_creature, GO_FIRE_DOOR, 50.0f))
+        if (GameObject* pDoor = m_creature->GetMap()->GetGameObject(m_fireDoorGuid))
             pDoor->ResetDoorOrButton();
+        m_fireDoorGuid.Clear();
 
         // clear auras
         CreatureList lBunniesInRange;
@@ -282,8 +292,11 @@ struct npc_harrison_jonesAI : public npc_escortAI
                 break;
             case 22:
                 // close door
-                if (GameObject* pDoor = GetClosestGameObjectWithEntry(m_creature, GO_FIRE_DOOR, 10.0f))
+                if (GameObject* pDoor = GetClosestGameObjectWithEntry(m_creature, GO_FIRE_DOOR, 20.0f))
+                {
                     pDoor->Use(m_creature);
+                    m_fireDoorGuid = pDoor->GetObjectGuid();
+                }
                 break;
             case 23:
                 DoScriptText(SAY_HARRISON_CHAMBER_5, m_creature);
