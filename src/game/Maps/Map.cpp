@@ -320,6 +320,8 @@ void Map::InitializeState(std::mutex* mmapMutex, bool loadInstanceData)
         if (mmapMutex)
             mmapMutex->unlock();
     }
+
+    m_outdoorPvpMgr.InitOutdoorPvP();
 }
 
 void Map::LoadInitialObjects()
@@ -328,8 +330,6 @@ void Map::LoadInitialObjects()
     sObjectMgr.LoadLargeEntities(this);
 
     LoadTransports();
-
-    m_outdoorPvpMgr.InitOutdoorPvP();
 }
 
 void Map::InitVisibilityDistance()
