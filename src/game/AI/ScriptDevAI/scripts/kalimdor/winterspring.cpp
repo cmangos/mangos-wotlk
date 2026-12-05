@@ -253,7 +253,7 @@ struct npc_ranshallaAI : public npc_escortAI, private DialogueHelper
         switch (uiPointId)
         {
             case 3:
-                DoScriptText(SAY_ENTER_OWL_THICKET, m_creature);
+                DoScriptText(SAY_ENTER_OWL_THICKET, m_creature, GetPlayerForEscort());
                 break;
             case 10: // Cavern 1
             case 15: // Cavern 2

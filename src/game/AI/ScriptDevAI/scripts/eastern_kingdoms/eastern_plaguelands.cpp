@@ -212,10 +212,11 @@ struct npc_eris_havenfireAI : public ScriptedAI
 
     void DoHandlePhaseEnd()
     {
-        if (Player* pPlayer = m_creature->GetMap()->GetPlayer(m_playerGuid))
+        Player* pPlayer = m_creature->GetMap()->GetPlayer(m_playerGuid);
+        if (pPlayer)
             pPlayer->CastSpell(pPlayer, SPELL_BLESSING_OF_NORDRASSIL, TRIGGERED_OLD_TRIGGERED);
 
-        DoScriptText(SAY_PHASE_HEAL, m_creature);
+        DoScriptText(SAY_PHASE_HEAL, m_creature, pPlayer);
 
         // Send next wave
         if (m_uiCurrentWave < 5)

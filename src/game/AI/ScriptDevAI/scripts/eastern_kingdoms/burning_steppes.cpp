@@ -290,7 +290,7 @@ struct npc_grark_lorkrubAI : public npc_escortAI, private DialogueHelper
                 SetEscortPaused(false);
                 break;
             case 11:
-                DoScriptText(SAY_THIRD_AMBUSH_END, m_creature);
+                DoScriptText(SAY_THIRD_AMBUSH_END, m_creature, GetPlayerForEscort());
                 SetEscortPaused(false);
                 break;
         }
