@@ -4674,6 +4674,18 @@ TrainerSpellState Player::GetTrainerSpellState(TrainerSpell const* trainer_spell
     if (HasSpell(trainer_spell->spell))
         return TRAINER_SPELL_GRAY;
 
+    // a spell cast to teach other spells is known when all of them are known
+    if (trainer_spell->IsCastable())
+    {
+        bool knowsAllLearnedSpells = true;
+        for (uint32 learnedSpell : trainer_spell->learnedSpell)
+            if (trainer_spell->spell != learnedSpell && !HasSpell(learnedSpell))
+                knowsAllLearnedSpells = false;
+
+        if (knowsAllLearnedSpells)
+            return TRAINER_SPELL_GRAY;
+    }
+
     // check race/class requirement
     if (!IsSpellFitByClassAndRace(trainer_spell->spell))
         return TRAINER_SPELL_RED;
@@ -4685,13 +4697,8 @@ TrainerSpellState Player::GetTrainerSpellState(TrainerSpell const* trainer_spell
         if (GetLevel() < reqLevel)
             return TRAINER_SPELL_RED;
     
-    bool hasLearnSpellEffect = trainer_spell->learnedSpell.size() > 1;
-    bool knowsAllLearnedSpells = true;
     for (uint32 learnedSpell : trainer_spell->learnedSpell)
     {
-        if (trainer_spell->spell != learnedSpell && !HasSpell(learnedSpell))
-            knowsAllLearnedSpells = false;
-
         if (SpellChainNode const* spell_chain = sSpellMgr.GetSpellChainNode(learnedSpell))
         {
             // check prev.rank requirement
@@ -4717,9 +4724,6 @@ TrainerSpellState Player::GetTrainerSpellState(TrainerSpell const* trainer_spell
         if (sSpellMgr.IsPrimaryProfessionFirstRankSpell(spell->Id) && GetFreePrimaryProfessionPoints() == 0)
             return TRAINER_SPELL_GREEN_DISABLED;
     }
-
-    if (hasLearnSpellEffect && knowsAllLearnedSpells)
-        return TRAINER_SPELL_GRAY;
 
     // check skill requirement
     if (!prof || GetSession()->GetSecurity() < AccountTypes(sWorld.getConfig(CONFIG_UINT32_TRADE_SKILL_GMIGNORE_SKILL)))
