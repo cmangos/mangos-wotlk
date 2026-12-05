@@ -25119,7 +25119,7 @@ void Player::ActivateSpec(uint8 specNum)
 
     SetActiveSpec(specNum);
 
-    // remove all talent spells that don't exist in next spec but exist in old
+    // remove all talent spells that exist in old spec but not in next spec, or with another rank
     for (PlayerTalentMap::iterator specIter = m_talents[m_activeSpec].begin(); specIter != m_talents[m_activeSpec].end();)
     {
         PlayerTalent& talent = specIter->second;
@@ -25132,8 +25132,10 @@ void Player::ActivateSpec(uint8 specNum)
 
         PlayerTalentMap::iterator iterTempSpec = tempSpec.find(specIter->first);
 
-        // remove any talent rank if talent not listed in temp spec
-        if (iterTempSpec == tempSpec.end() || iterTempSpec->second.state == PLAYERSPELL_REMOVED)
+        // remove any talent rank if talent not listed in temp spec, or listed with another rank
+        // (learning a talent rank only unlearns its lower ranks)
+        if (iterTempSpec == tempSpec.end() || iterTempSpec->second.state == PLAYERSPELL_REMOVED ||
+                iterTempSpec->second.currentRank != talent.currentRank)
         {
             TalentEntry const* talentInfo = talent.talentEntry;
 
@@ -25147,7 +25149,7 @@ void Player::ActivateSpec(uint8 specNum)
             ++specIter;
     }
 
-    // now new spec data have only talents (maybe different rank) as in temp spec data, sync ranks then.
+    // now new spec data have only talents with the same rank as in temp spec data, learn the missing ones then.
     for (PlayerTalentMap::const_iterator tempIter = tempSpec.begin(); tempIter != tempSpec.end(); ++tempIter)
     {
         PlayerTalent const& talent = tempIter->second;
@@ -25163,13 +25165,7 @@ void Player::ActivateSpec(uint8 specNum)
         uint32 talentSpellId = talent.talentEntry->RankID[talent.currentRank];
 
         // learn talent spells if they not in new spec (old spec copy)
-        // and if they have different rank
-        if (PlayerTalent const* cur_talent = GetKnownTalentById(tempIter->first))
-        {
-            if (cur_talent->currentRank != talent.currentRank)
-                learnSpell(talentSpellId, false);
-        }
-        else
+        if (!GetKnownTalentById(tempIter->first))
             learnSpell(talentSpellId, false);
 
         // sync states - original state is changed in addSpell that learnSpell calls
