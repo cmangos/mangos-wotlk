@@ -503,7 +503,7 @@ struct npc_letollAI : public npc_escortAI
     void Aggro(Unit* pWho) override
     {
         if (pWho->IsInCombat() && pWho->GetTypeId() == TYPEID_UNIT && pWho->GetEntry() == NPC_BONE_SIFTER)
-            DoScriptText(SAY_LE_HELP_HIM, m_creature);
+            DoScriptText(SAY_LE_HELP_HIM, m_creature, GetPlayerForEscort());
     }
 
     void JustSummoned(Creature* pSummoned) override
