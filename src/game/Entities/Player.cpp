@@ -17411,6 +17411,7 @@ void Player::_LoadInventory(std::unique_ptr<QueryResult> queryResult, uint32 tim
     if (queryResult)
     {
         std::list<Item*> problematicItems;
+        GuidVector manaGemsToRecharge;
 
         // prevent items from being added to the queue when stored
         m_itemUpdateQueueBlocked = true;
@@ -17531,9 +17532,9 @@ void Player::_LoadInventory(std::unique_ptr<QueryResult> queryResult, uint32 tim
                 if (item->GetContainer())
                     item->GetContainer()->SetState(ITEM_UNCHANGED, this);
 
-                // recharged mana gem
+                // mana gem recharged after the loop, once the update queue is unblocked, so its new charges are saved
                 if (timediff > 15 * MINUTE && proto->ItemLimitCategory == ITEM_LIMIT_CATEGORY_MANA_GEM)
-                    item->RestoreCharges();
+                    manaGemsToRecharge.push_back(item->GetObjectGuid());
             }
             else
             {
@@ -17545,6 +17546,10 @@ void Player::_LoadInventory(std::unique_ptr<QueryResult> queryResult, uint32 tim
         while (queryResult->NextRow());
 
         m_itemUpdateQueueBlocked = false;
+
+        for (ObjectGuid const& itemGuid : manaGemsToRecharge)
+            if (Item* item = GetItemByGuid(itemGuid))
+                item->RestoreCharges(this);
 
         // send by mail problematic items
         while (!problematicItems.empty())

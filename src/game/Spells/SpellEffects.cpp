@@ -12124,7 +12124,7 @@ void Spell::EffectRestoreItemCharges(SpellEffectIndex eff_idx)
     if (!item)
         return;
 
-    item->RestoreCharges();
+    item->RestoreCharges((Player*)unitTarget);
 }
 
 void Spell::EffectRedirectThreat(SpellEffectIndex /*eff_idx*/)

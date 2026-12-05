@@ -1299,7 +1299,7 @@ bool Item::HasMaxCharges() const
     return true;
 }
 
-void Item::RestoreCharges()
+void Item::RestoreCharges(Player* owner)
 {
     ItemPrototype const* itemProto = GetProto();
 
@@ -1308,7 +1308,7 @@ void Item::RestoreCharges()
         if (GetSpellCharges(i) != itemProto->Spells[i].SpellCharges)
         {
             SetSpellCharges(i, itemProto->Spells[i].SpellCharges);
-            SetState(ITEM_CHANGED);
+            SetState(ITEM_CHANGED, owner);
         }
     }
 }
