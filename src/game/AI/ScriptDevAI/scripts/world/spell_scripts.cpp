@@ -1124,6 +1124,25 @@ struct SummonGeneric : public SpellScript
     }
 };
 
+enum
+{
+    SPELL_GROW_FLOWER_PATCH = 55475,
+};
+
+// 55428, 55480, 55500, 55501, 55502, 55503 - Lifeblood
+struct Lifeblood : public SpellScript
+{
+    void OnSuccessfulStart(Spell* spell) const override
+    {
+        // stealth and invisibility cancel Grow Flower Patch, so it does not start under them
+        Unit* caster = spell->GetCaster();
+        if (caster->HasStealthAura() || caster->HasInvisibilityAura())
+            return;
+
+        caster->CastSpell(caster, SPELL_GROW_FLOWER_PATCH, TRIGGERED_OLD_TRIGGERED);
+    }
+};
+
 void AddSC_spell_scripts()
 {
     RegisterSpellScript<CastFishingNet>("spell_cast_fishing_net");
@@ -1180,4 +1199,5 @@ void AddSC_spell_scripts()
     RegisterSpellScript<SummonWaterElemental>("spell_summon_water_elemental");
     RegisterSpellScript<SummonPedestalNpc>("spell_summon_pedestal_npc");
     RegisterSpellScript<SummonGeneric>("spell_summon_generic");
+    RegisterSpellScript<Lifeblood>("spell_lifeblood");
 }
