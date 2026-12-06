@@ -2549,7 +2549,9 @@ class Unit : public WorldObject
         virtual bool CanSwim() const = 0;
         virtual bool CanFly() const = 0;
         virtual bool CanWalk() const = 0;
-        virtual bool IsFlying() const { return m_movementInfo.HasMovementFlag(MOVEFLAG_FLYING); }
+        // a passenger flies with the vehicle that carries it
+        bool IsFlying() const;
+        virtual bool HasFlyingMovementFlags() const { return m_movementInfo.HasMovementFlag(MOVEFLAG_FLYING); }
 
         float GetHoverOffset() const
         {

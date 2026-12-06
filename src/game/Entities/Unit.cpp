@@ -5197,6 +5197,15 @@ bool Unit::IsAboveGround(float diff) const
     return std::abs(z - floorZ) > diff;
 }
 
+bool Unit::IsFlying() const
+{
+    // a passenger only has the transport flags, the vehicle carrying it has the flight
+    if (IsBoarded() && GetTransportInfo()->IsOnVehicle())
+        return static_cast<Unit const*>(GetTransportInfo()->GetTransport())->IsFlying();
+
+    return HasFlyingMovementFlags();
+}
+
 void Unit::DeMorph()
 {
     SetDisplayId(GetNativeDisplayId());
