@@ -479,7 +479,8 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
     bool const movementAccepted = forMover && ProcessMovementInfo(movementInfo, mover, _player, recv_data);
 
     // Process anticheat checks, remember client-side speed ...
-    if (movementAccepted && _player->IsSelfMover())
+    // for every ack of the mover: its client has the new speed even when the movement is refused
+    if (forMover && _player->IsSelfMover())
     {
         if (opcode == CMSG_MOVE_SET_COLLISION_HGT_ACK)
         {
