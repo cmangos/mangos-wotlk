@@ -967,6 +967,9 @@ void VehicleInfo::RemoveSeatMods(Unit* passenger, uint32 seatFlags)
             pPlayer->UpdateClientControl(pVehicle, false);
             pPlayer->SetMover(nullptr);
 
+            // the driver no longer moves the vehicle: the moves, turns and fall its client sent end
+            pVehicle->ApplyClientStop();
+
             if (pVehicle->movespline->Finalized())
             {
                 pVehicle->UpdateMoving();
