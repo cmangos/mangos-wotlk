@@ -268,10 +268,7 @@ struct ContainerOfRatsSpellScript : public SpellScript
     }
 };
 
-/*######
-## spell_drop_off_villager
-######*/
-
+// 48397 - Drop Off Villager
 struct DropOffVillager : public SpellScript
 {
     SpellCastResult OnCheckCast(Spell* spell, bool/* strict*/) const override
