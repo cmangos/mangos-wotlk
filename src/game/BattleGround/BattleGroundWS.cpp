@@ -362,8 +362,7 @@ void BattleGroundWS::ProcessFlagPickUpFromBase(Player* player, Team attackerTeam
     SendMessageToAll(wsgFlagData[otherTeamIdx][BG_WS_FLAG_ACTION_PICKEDUP].messageId, wsgFlagData[teamIdx][BG_WS_FLAG_ACTION_PICKEDUP].chatType, player);
     player->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_PVP_ACTIVE_CANCELS);
 
-    // start timed achiev
-    player->CastSpell(player, player->GetTeam() == ALLIANCE ? SPELL_WS_TIMED_ACHIEV_QUICK_CAP_A : SPELL_WS_TIMED_ACHIEV_QUICK_CAP_H, TRIGGERED_OLD_TRIGGERED);
+    // the Quick Cap timer is started by the pickup spell of the flag stand when it hits the player
 }
 
 // Function that handles the click action on the dropped flag
