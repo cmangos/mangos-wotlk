@@ -9876,7 +9876,8 @@ void Unit::SetSpeedRate(UnitMoveType mtype, float rate, bool forced)
     {
         const SpeedOpcodePair& speedOpcodes = SetSpeed2Opc_table[mtype];
 
-        if (forced && IsClientControlled())
+        // out of the world, the speed goes to the client with the unit and an order is never acked: apply it at once
+        if (forced && IsInWorld() && IsClientControlled())
         {
             Player* player = const_cast<Player*>(GetControllingPlayer());
             auto const counter = player->GetSession()->GetOrderCounter();
