@@ -2363,6 +2363,8 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (29519,'spell_flag_aura_bg'),
 (34976,'spell_flag_aura_bg'),
 -- WSG
+(23383,'spell_flag_click_bg'),
+(23384,'spell_flag_click_bg'),
 (61265,'spell_flag_click_bg'),
 (61266,'spell_flag_click_bg'),
 -- Arathi basin
