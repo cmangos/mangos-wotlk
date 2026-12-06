@@ -472,11 +472,11 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
 
     m_anticheat->OrderAck(opcode, counter);
 
-    if (!ProcessMovementInfo(movementInfo, mover, _player, recv_data))
-        return;
+    // the client applies the order even when the movement it sends is refused
+    bool const movementAccepted = ProcessMovementInfo(movementInfo, mover, _player, recv_data);
 
     // Process anticheat checks, remember client-side speed ...
-    if (_player->IsSelfMover())
+    if (movementAccepted && _player->IsSelfMover())
     {
         if (opcode == CMSG_MOVE_SET_COLLISION_HGT_ACK)
         {
@@ -492,19 +492,27 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
 
     if (opcode == CMSG_MOVE_SET_COLLISION_HGT_ACK)
     {
-        WorldPacket data(MSG_MOVE_SET_COLLISION_HGT, 18);
-        data << guid.WriteAsPacked();
-        // during a near teleport the client still sends the place before the order: the observers get the destination
-        data << (_player->IsBeingTeleportedNear() ? mover->m_movementInfo : movementInfo);
-        data << newspeed; // new collision height
-        mover->SendMessageToSetExcept(data, _player);
+        // the observers get the height of the mover, with the server position when its movement is refused or during a near
+        // teleport, where the client still sends the place before the order
+        if (guid == mover->GetObjectGuid())
+        {
+            WorldPacket data(MSG_MOVE_SET_COLLISION_HGT, 18);
+            data << guid.WriteAsPacked();
+            data << (movementAccepted && !_player->IsBeingTeleportedNear() ? movementInfo : mover->m_movementInfo);
+            data << newspeed; // new collision height
+            mover->SendMessageToSetExcept(data, _player);
+        }
 
+        // the pending mount or dismount waits for this acknowledgement, even when its movement is refused
         if (_player->IsPendingDismount())
             _player->ResolvePendingUnmount();
         else
             _player->ResolvePendingMount();
         return;
     }
+
+    if (!movementAccepted)
+        return;
 
     /*----------------*/
 
