@@ -472,8 +472,11 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
 
     m_anticheat->OrderAck(opcode, counter);
 
+    // the client acknowledges an order with the guid of its unit, also of a unit it no longer moves: only the mover is moved
+    bool const forMover = guid == mover->GetObjectGuid();
+
     // the client applies the order even when the movement it sends is refused
-    bool const movementAccepted = ProcessMovementInfo(movementInfo, mover, _player, recv_data);
+    bool const movementAccepted = forMover && ProcessMovementInfo(movementInfo, mover, _player, recv_data);
 
     // Process anticheat checks, remember client-side speed ...
     if (movementAccepted && _player->IsSelfMover())
@@ -494,7 +497,7 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
     {
         // the observers get the height of the mover, with the server position when its movement is refused or during a near
         // teleport, where the client still sends the place before the order
-        if (guid == mover->GetObjectGuid())
+        if (forMover)
         {
             WorldPacket data(MSG_MOVE_SET_COLLISION_HGT, 18);
             data << guid.WriteAsPacked();
@@ -511,8 +514,9 @@ void WorldSession::HandleForceSpeedChangeAckOpcodes(WorldPacket& recv_data)
         return;
     }
 
-    if (!movementAccepted)
-        return;
+    // the position of a refused movement of the mover is ignored: the observers get the one of the server
+    if (forMover && !movementAccepted)
+        movementInfo = mover->m_movementInfo;
 
     /*----------------*/
 
