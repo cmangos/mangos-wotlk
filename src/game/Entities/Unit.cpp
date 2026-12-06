@@ -9852,6 +9852,12 @@ struct SetSpeedRateHelper
     bool forced;
 };
 
+void Unit::ApplySpeedRate(UnitMoveType mtype, float rate)
+{
+    m_speed_rate[mtype] = rate;
+    propagateSpeedChange();
+}
+
 void Unit::SetSpeedRate(UnitMoveType mtype, float rate, bool forced)
 {
     rate = std::max(rate, 0.01f);
@@ -9859,9 +9865,6 @@ void Unit::SetSpeedRate(UnitMoveType mtype, float rate, bool forced)
     // Update speed only on change
     if (m_speed_rate[mtype] != rate)
     {
-        m_speed_rate[mtype] = rate;
-        propagateSpeedChange();
-
         const SpeedOpcodePair& speedOpcodes = SetSpeed2Opc_table[mtype];
 
         if (forced && IsClientControlled())
@@ -9871,20 +9874,26 @@ void Unit::SetSpeedRate(UnitMoveType mtype, float rate, bool forced)
 
             // register forced speed changes for WorldSession::HandleForceSpeedChangeAck
             // and do it only for real sent packets and use run for run/mounted as client expected
-            ++player->m_forced_speed_changes[mtype];
+            ForcedSpeedChange speedChange; // speed is only applied once ack arrives
+            speedChange.counter = counter;
+            speedChange.moveType = mtype;
+            speedChange.rate = rate;
+            player->m_forcedSpeedChanges[mtype].emplace_back(speedChange);
 
             WorldPacket data(speedOpcodes[0], 18);
             data << GetPackGUID();
             data << counter;
             if (mtype == MOVE_RUN)
                 data << uint8(0); // new 2.1.0 - update tracking run speed
-            data << GetSpeed(mtype);
+            data << baseMoveSpeed[mtype] * rate; // custom computation because it is not applied yet
             player->GetSession()->SendPacket(data);
             player->GetSession()->GetAnticheat()->OrderSent(data.GetOpcode(), counter);
             player->GetSession()->IncrementOrderCounter();
         }
         else
         {
+            ApplySpeedRate(mtype, rate);
+
             WorldPacket data(speedOpcodes[1], 12);
             data << GetPackGUID();
             data << float(GetSpeed(mtype));

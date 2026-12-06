@@ -1010,6 +1010,12 @@ bool SessionAnticheat::SpeedChangeAck(MovementInfo &mi, const WorldPacket &packe
     return !_movementData || _movementData->HandleSpeedChangeAck(mi, _session, packet, newSpeed);
 }
 
+bool SessionAnticheat::HeightChangeAck(MovementInfo& mi, const WorldPacket& packet, float newHeight)
+{
+    // TODO
+    return true;
+}
+
 bool SessionAnticheat::IsInKnockBack() const
 {
     return _movementData && _movementData->IsInKnockBack();

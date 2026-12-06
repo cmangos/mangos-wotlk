@@ -2513,6 +2513,7 @@ class Unit : public WorldObject
         void SendPetDismiss(uint32 soundId) const;
         ///----------End of Pet responses methods----------
 
+        void ApplySpeedRate(UnitMoveType mtype, float rate);
         void propagateSpeedChange() { GetMotionMaster()->propagateSpeedChange(); }
 
         // reactive attacks

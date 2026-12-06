@@ -93,6 +93,7 @@ class SessionAnticheat final : public SessionAnticheatInterface
         virtual void TimeSkipped(const ObjectGuid &mover, uint32 ms) override;
         virtual bool ExtrapolateMovement(MovementInfo const& mi, uint32 diffMs, Position &pos) override;
         virtual bool SpeedChangeAck(MovementInfo &mi, const WorldPacket &packet, float newSpeed) override;
+        virtual bool HeightChangeAck(MovementInfo& mi, const WorldPacket& packet, float newHeight) override;
         virtual bool IsInKnockBack() const override;
         virtual void KnockBack(float speedxy, float speedz, float cos, float sin) override;
         virtual void OnExplore(const AreaTableEntry *p) override;
