@@ -805,6 +805,7 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (43770,'spell_grappling_hook'),
 (43789,'spell_grappling_beam'),
 (45472,'spell_parachute_periodic_dummy'),
+(45502,'spell_seaforium_depth_charge_explosion'),
 (45625,'spell_arcane_chains_character_force_cast'),
 (45626,'spell_ac_summon_chained_mage_hunter'),
 (45742,'spell_plant_warsong_banner'),

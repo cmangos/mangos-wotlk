@@ -1152,6 +1152,17 @@ UnitAI* GetAI_npc_seaforium_depth_charge(Creature* pCreature)
     return new npc_seaforium_depth_chargeAI(pCreature);
 }
 
+// 45502 - Seaforium Depth Charge Explosion
+struct SeaforiumDepthChargeExplosion : public SpellScript
+{
+    bool OnCheckTarget(const Spell* /*spell*/, Unit* target, SpellEffectIndex eff) const override
+    {
+        if (eff == EFFECT_INDEX_1) // knockback: alive players only
+            return target->IsPlayer() && target->IsAlive();
+        return true;
+    }
+};
+
 /*######
 ## npc_mootoo_the_younger
 ######*/
@@ -1816,4 +1827,5 @@ void AddSC_borean_tundra()
     RegisterSpellScript<CratesCarried>("spell_crates_carried");
     RegisterSpellScript<TheUltrasonicScrewdriver>("spell_ultrasonic_screwdriver");
     RegisterSpellScript<BlowCenarionHorn>("spell_blow_cenarion_horn");
+    RegisterSpellScript<SeaforiumDepthChargeExplosion>("spell_seaforium_depth_charge_explosion");
 }
