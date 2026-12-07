@@ -986,6 +986,8 @@ void ScriptMgr::LoadScripts(ScriptMapType scriptType)
 
                 break;
             }
+            case SCRIPT_COMMAND_SET_DISABLE_GRAVITY:
+                break;
             default:
             {
                 sLog.outErrorDb("Table `%s` unknown command %u, skipping", tablename, tmp.command);
@@ -2919,7 +2921,6 @@ bool ScriptAction::ExecuteDbscriptCommand(WorldObject* pSource, WorldObject* pTa
             }
 
             ((Creature*)pSource)->SetHover(m_script->fly.fly);
-            ((Creature*)pSource)->SetLevitate(m_script->fly.fly); // wotlk+ - enable setting only one if its needed in wotlk one day
             break;
         }
         case SCRIPT_COMMAND_DESPAWN_GO:                     // 40
@@ -3378,6 +3379,14 @@ bool ScriptAction::ExecuteDbscriptCommand(WorldObject* pSource, WorldObject* pTa
                 if (time_to_despawn != 0)
                     group->Despawn(time_to_despawn, true);
             }
+            break;
+        }
+        case SCRIPT_COMMAND_SET_DISABLE_GRAVITY:                      // 59
+        {
+            if (LogIfNotCreature(pSource))
+                break;
+
+            static_cast<Creature*>(pSource)->SetLevitate(m_script->disableGravity.setDisable);
             break;
         }
         default:

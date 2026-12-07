@@ -469,3 +469,7 @@ Defining a buddy could be done in several way:
 58 SCRIPT_COMMAND_SPAWN_SPAWN_GROUP	    Spawns the spawn_group
                                             * datalong = spawn_group.id
                                             * datalong2 = despawn-delay - Time to despawn group
+
+59 SCRIPT_COMMAND_SET_DISABLE_GRAVITY       Disables gravity for Creature
+                                            * datalong = bool 0=off, 1=on
+

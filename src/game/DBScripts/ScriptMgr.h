@@ -142,6 +142,8 @@ enum ScriptCommand                                          // resSource, resTar
     SCRIPT_COMMAND_RECALL_OR_RESPAWN_ACCESSORIES = 56,      // datalong = 0x1 recall, 0x2 respawn, 0x3 recall and respawn, datalong2 = search radius for recall
     SCRIPT_COMMAND_SET_ANIM_TIER            = 57,           // datalong = AnimTier
     SCRIPT_COMMAND_SPAWN_SPAWN_GROUP        = 58,           // datalong = spawn_group_id, datalong2=despawn_delay
+    SCRIPT_COMMAND_SET_DISABLE_GRAVITY      = 59,           // resSource = Creature
+    // datalong = bool 0=off, 1=on
 };
 
 #define MAX_TEXT_ID 4                                       // used for SCRIPT_COMMAND_TALK, SCRIPT_COMMAND_EMOTE, SCRIPT_COMMAND_CAST_SPELL, SCRIPT_COMMAND_TERMINATE_SCRIPT
@@ -502,6 +504,11 @@ struct ScriptInfo
             uint32 groupId;                                 // datalong = spawn_group.Id
             uint32 despawnDelay;                            // datalong2
         } spawnGroupData;
+
+        struct                                              // SCRIPT_COMMAND_SET_DISABLE_GRAVITY (39)
+        {
+            uint32 setDisable;                              // datalong
+        } disableGravity;
 
         struct
         {
