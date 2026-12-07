@@ -550,6 +550,17 @@ struct StrengthenTheAncientsOnInteractDummy : public SpellScript
     }
 };
 
+// 48742 - Wintergarde Mine Explosion
+struct WintergardeMineExplosion : public SpellScript
+{
+    bool OnCheckTarget(const Spell* /*spell*/, Unit* target, SpellEffectIndex eff) const override
+    {
+        if (eff == EFFECT_INDEX_1) // knockback: alive players only
+            return target->IsPlayer() && target->IsAlive();
+        return true;
+    }
+};
+
 void AddSC_dragonblight()
 {
     Script* pNewScript = new Script;
@@ -583,4 +594,5 @@ void AddSC_dragonblight()
     RegisterSpellScript<DropOffGnome>("spell_drop_off_gnome");
     RegisterSpellScript<LapsingDream>("spell_lapsing_dream");
     RegisterSpellScript<StrengthenTheAncientsOnInteractDummy>("spell_strengthen_the_ancients_on_interact_dummy");
+    RegisterSpellScript<WintergardeMineExplosion>("spell_wintergarde_mine_explosion");
 }

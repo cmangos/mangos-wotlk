@@ -859,6 +859,7 @@ INSERT INTO spell_scripts(Id, ScriptName) VALUES
 (48590,'spell_avenging_spirits'),
 (48630,'spell_summon_gauntlet_mobs_periodic_aura'),
 (48642,'spell_launch_harpoon'),
+(48742,'spell_wintergarde_mine_explosion'),
 (48778,'spell_acherus_deathcharger'),
 (49099,'spell_army_of_the_dead'),
 (49109,'spell_drop_off_gnome'),
