@@ -26,6 +26,7 @@ npc_lazy_peon
 EndContentData */
 
 #include "AI/ScriptDevAI/include/sc_common.h"
+#include "Spells/SpellAuras.h"
 
 /*######
 ## npc_lazy_peon
@@ -247,12 +248,35 @@ struct AwakenPeon : public SpellScript
     }
 };
 
+enum
+{
+    // quest 25461 - Trollin' For Volunteers
+    NPC_TROLL_CITIZEN                   = 40257,
+    NPC_TROLL_CITIZEN_ALT               = 40256,
+    SPELL_MOTIVATE_TROLL_CITIZEN        = 75086,            // summons Troll Volunteer 40264
+    SPELL_MOTIVATE_TROLL_CITIZEN_ALT    = 75088,            // summons Troll Volunteer 40260
+    SPELL_PERSUADED_TROLL               = 75107,
+    SPELL_PERSUADED_TROLL_CREDIT        = 75106,
+
+    // quest 25229 - A Few Good Gnomes
+    NPC_GNOME_CITIZEN                   = 39623,
+    NPC_GNOME_CITIZEN_ALT               = 39253,
+    SPELL_MOTIVATE_GNOME_CITIZEN        = 73943,            // summons Motivated Citizen 39466
+    SPELL_MOTIVATE_GNOME_CITIZEN_ALT    = 74080,            // summons Motivated Citizen 39624
+    SPELL_PERSUADED_GNOME               = 73955,
+    SPELL_PERSUADED_GNOME_CREDIT        = 73960,
+
+    SPELL_MOTIVATE_COPY_APPEARANCE      = 73952,
+    SPELL_GENERIC_QUEST_INVISIBILITY_2  = 49415,
+};
+
 // 75102 - Vol'jin's War Drums
 struct VoljinsWarDrums : public SpellScript
 {
     SpellCastResult OnCheckCast(Spell* spell, bool /*strict*/) const override
     {
-        if (!spell->m_targets.getUnitTargetGuid().IsCreatureOrVehicle() || spell->m_targets.getUnitTargetGuid().GetEntry() != 40256)
+        ObjectGuid targetGuid = spell->m_targets.getUnitTargetGuid();
+        if (!targetGuid.IsCreatureOrVehicle() || (targetGuid.GetEntry() != NPC_TROLL_CITIZEN && targetGuid.GetEntry() != NPC_TROLL_CITIZEN_ALT))
             return SPELL_FAILED_BAD_TARGETS;
         if (spell->GetCaster()->IsPlayer())
         {
@@ -276,7 +300,16 @@ struct VoljinsWarDrums : public SpellScript
         }
     }
 
-    // TODO: 49415, 74071, 73952, and follow 75086
+    void OnEffectExecute(Spell* spell, SpellEffectIndex /*effIdx*/) const override
+    {
+        Unit* target = spell->GetUnitTarget();
+        if (!target)
+            return;
+
+        // each citizen entry recruits its own volunteer entry
+        uint32 spellId = target->GetEntry() == NPC_TROLL_CITIZEN_ALT ? SPELL_MOTIVATE_TROLL_CITIZEN_ALT : SPELL_MOTIVATE_TROLL_CITIZEN;
+        spell->GetCaster()->CastSpell(target, spellId, TRIGGERED_OLD_TRIGGERED);
+    }
 };
 
 // 74035 - Motivate
@@ -284,7 +317,8 @@ struct MotivateGnomeCitizen : public SpellScript
 {
     SpellCastResult OnCheckCast(Spell* spell, bool /*strict*/) const override
     {
-        if (!spell->m_targets.getUnitTargetGuid().IsCreatureOrVehicle() || spell->m_targets.getUnitTargetGuid().GetEntry() != 39623)
+        ObjectGuid targetGuid = spell->m_targets.getUnitTargetGuid();
+        if (!targetGuid.IsCreatureOrVehicle() || (targetGuid.GetEntry() != NPC_GNOME_CITIZEN && targetGuid.GetEntry() != NPC_GNOME_CITIZEN_ALT))
             return SPELL_FAILED_BAD_TARGETS;
         if (spell->GetCaster()->IsPlayer())
         {
@@ -308,7 +342,86 @@ struct MotivateGnomeCitizen : public SpellScript
         }
     }
 
-    // TODO: Subsequent spells
+    void OnEffectExecute(Spell* spell, SpellEffectIndex /*effIdx*/) const override
+    {
+        Unit* target = spell->GetUnitTarget();
+        if (!target)
+            return;
+
+        // each citizen entry recruits its own volunteer entry
+        uint32 spellId = target->GetEntry() == NPC_GNOME_CITIZEN_ALT ? SPELL_MOTIVATE_GNOME_CITIZEN_ALT : SPELL_MOTIVATE_GNOME_CITIZEN;
+        spell->GetCaster()->CastSpell(target, spellId, TRIGGERED_OLD_TRIGGERED);
+    }
+};
+
+// 73943, 74080, 75086, 75088 - Motivate
+struct MotivateSummonVolunteer : public SpellScript
+{
+    void OnSummon(Spell* spell, Creature* summon) const override
+    {
+        if (summon->AI())
+            summon->AI()->RequestFollow(spell->GetCaster());
+    }
+};
+
+// 73953, 75078 - Motivate
+struct MotivateCitizenLeaves : public SpellScript
+{
+    void OnInit(Spell* spell) const override
+    {
+        // the recruited citizen stands where its volunteer appears
+        spell->SetFilteringScheme(EFFECT_INDEX_0, true, SCHEME_CLOSEST);
+    }
+
+    void OnEffectExecute(Spell* spell, SpellEffectIndex /*effIdx*/) const override
+    {
+        Unit* citizen = spell->GetUnitTarget();
+        if (!citizen)
+            return;
+
+        citizen->CastSpell(spell->GetCaster(), SPELL_MOTIVATE_COPY_APPEARANCE, TRIGGERED_OLD_TRIGGERED);
+        citizen->CastSpell(nullptr, SPELL_GENERIC_QUEST_INVISIBILITY_2, TRIGGERED_OLD_TRIGGERED);
+        static_cast<Creature*>(citizen)->ForcedDespawn();
+    }
+};
+
+// 73952 - Motivate
+struct MotivateCopyAppearance : public AuraScript
+{
+    uint32 GetAuraScriptCustomizationValue(Aura* aura) const override
+    {
+        // the volunteer takes the current look of the citizen it replaces
+        if (Unit* caster = aura->GetCaster())
+            return caster->GetDisplayId();
+        return 0;
+    }
+};
+
+// 73955, 75107 - [DND] Persuaded
+struct PersuadedVolunteer : public SpellScript
+{
+    bool OnCheckTarget(const Spell* /*spell*/, Unit* target, SpellEffectIndex /*eff*/) const override
+    {
+        // a volunteer is delivered once, while it still follows its recruiter
+        return target->GetSpawner() && target->GetMotionMaster()->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE;
+    }
+
+    void OnEffectExecute(Spell* spell, SpellEffectIndex /*effIdx*/) const override
+    {
+        Unit* volunteer = spell->GetUnitTarget();
+        if (!volunteer)
+            return;
+
+        Unit* recruiter = volunteer->GetSpawner();
+        if (!recruiter)
+            return;
+
+        uint32 creditSpellId = spell->m_spellInfo->Id == SPELL_PERSUADED_GNOME ? SPELL_PERSUADED_GNOME_CREDIT : SPELL_PERSUADED_TROLL_CREDIT;
+        volunteer->CastSpell(recruiter, creditSpellId, TRIGGERED_OLD_TRIGGERED);
+        volunteer->GetMotionMaster()->Clear(false, true);
+        volunteer->GetMotionMaster()->MoveIdle();
+        static_cast<Creature*>(volunteer)->ForcedDespawn(6000);
+    }
 };
 
 void AddSC_durotar()
@@ -321,4 +434,8 @@ void AddSC_durotar()
     RegisterSpellScript<AwakenPeon>("spell_awaken_peon");
     RegisterSpellScript<VoljinsWarDrums>("spell_voljins_war_drums");
     RegisterSpellScript<MotivateGnomeCitizen>("spell_motivate_gnome_citizen");
+    RegisterSpellScript<MotivateSummonVolunteer>("spell_motivate_summon_volunteer");
+    RegisterSpellScript<MotivateCitizenLeaves>("spell_motivate_citizen_leaves");
+    RegisterSpellScript<MotivateCopyAppearance>("spell_motivate_copy_appearance");
+    RegisterSpellScript<PersuadedVolunteer>("spell_persuaded_volunteer");
 }
