@@ -88,6 +88,15 @@ struct boss_nexusprince_shaffarAI : public CombatAI
 
     bool m_hasTaunted;
 
+    GuidVector m_summons;
+
+    void Reset() override
+    {
+        CombatAI::Reset();
+
+        DespawnGuids(m_summons);
+    }
+
     uint32 GetSubsequentActionTimer(ShaffarActions id)
     {
         if (m_isRegularMode)
@@ -137,6 +146,8 @@ struct boss_nexusprince_shaffarAI : public CombatAI
 
     void JustSummoned(Creature* summoned) override
     {
+        m_summons.push_back(summoned->GetObjectGuid());
+
         if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0, nullptr, SELECT_FLAG_PLAYER))
             summoned->AI()->AttackStart(pTarget);
     }
