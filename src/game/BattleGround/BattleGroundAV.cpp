@@ -708,6 +708,11 @@ void BattleGroundAV::ProcessPlayerDefendsPoint(Player* player, AVNodeIds node)
     uint32 objId     = isTower ? 64 : 65;
 
     // process world state
+    if (!isTower)
+    {
+        // give the graveyard back to its owner
+        GetBgMap()->GetGraveyardManager().SetGraveYardLinkTeam(avNodeDefaults[node].graveyardId, BG_AV_ZONE_MAIN, GetTeamIdByTeamIndex(teamIdx));
+    }
 
     // send yell and sound
     DoSendYellToTeam(teamIdx, yellId, node);
