@@ -550,16 +550,6 @@ struct GameObjectInfo
         return autoCloseTime / IN_MILLISECONDS;             // prior to 3.0.3, conversion was / 0x10000;
     }
 
-    bool KeepsLockWhenOpened() const                        // a door or a button that closes by itself stays locked
-    {
-        switch (type)
-        {
-            case GAMEOBJECT_TYPE_DOOR:
-            case GAMEOBJECT_TYPE_BUTTON:      return GetAutoCloseTime() != 0;
-            default: return false;
-        }
-    }
-
     uint32 GetLootId() const
     {
         switch (type)
@@ -997,6 +987,7 @@ class GameObject : public WorldObject
         bool IsAtInteractDistance(Player const* player, uint32 maxRange = 0) const;
 
         SpellEntry const* GetSpellForLock(Player const* player) const;
+        bool KeepsLockWhenOpened() const;
 
         float GetStationaryX() const { if (GetGOInfo()->type != GAMEOBJECT_TYPE_MO_TRANSPORT) return m_stationaryPosition.GetPositionX(); return 0.f; }
         float GetStationaryY() const { if (GetGOInfo()->type != GAMEOBJECT_TYPE_MO_TRANSPORT) return m_stationaryPosition.GetPositionY(); return 0.f; }
