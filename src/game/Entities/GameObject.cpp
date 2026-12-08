@@ -89,6 +89,7 @@ GameObject::GameObject() : WorldObject(),
     m_useTimes = 0;
     m_spellId = 0;
     m_cooldownTime = TimePoint();
+    m_inUseEndTime = TimePoint::max();
 
     m_captureTimer = 0;
 
@@ -552,6 +553,8 @@ void GameObject::Update(const uint32 diff)
                 case GAMEOBJECT_TYPE_BUTTON:
                     if (GetGOInfo()->GetAutoCloseTime() && (m_cooldownTime < GetMap()->GetCurrentClockTime()))
                         ResetDoorOrButton();
+                    else if (m_inUseEndTime <= GetMap()->GetCurrentClockTime() && HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_IN_USE))
+                        RemoveFlag(GAMEOBJECT_FLAGS, GO_FLAG_IN_USE);
                     break;
                 case GAMEOBJECT_TYPE_CHEST:
                     if (m_loot)
@@ -1482,6 +1485,7 @@ void GameObject::UseDoorOrButton(uint32 time_to_restore, bool alternative /* = f
 
     SwitchDoorOrButton(true, alternative);
     SetLootState(GO_ACTIVATED);
+    m_inUseEndTime = TimePoint::max();
 
     SetCooldown(std::chrono::seconds(time_to_restore));
 }
@@ -1588,6 +1592,16 @@ void GameObject::Use(Unit* user, SpellEntry const* spellInfo)
         m_cooldownTime = GetMap()->GetCurrentClockTime() + std::chrono::seconds(cooldown);
     }
 
+    // a door a player activated switches back when a player (not a spell) uses it again once it no longer moves,
+    // as when a script resets it: the use scripts are for its activation; doors that start open or that scripts
+    // activate are left to their scripts
+    if (GetGoType() == GAMEOBJECT_TYPE_DOOR && user->IsPlayer() && !spellInfo && m_lootState == GO_ACTIVATED &&
+            m_inUseEndTime <= GetMap()->GetCurrentClockTime() && !HasFlag(GAMEOBJECT_FLAGS, GO_FLAG_IN_USE | GO_FLAG_NO_INTERACT))
+    {
+        ResetDoorOrButton(user);
+        return;
+    }
+
     bool scriptReturnValue = user->GetTypeId() == TYPEID_PLAYER && sScriptDevAIMgr.OnGameObjectUse((Player*)user, this);
     if (!scriptReturnValue)
         GetMap()->ScriptsStart(SCRIPT_TYPE_GAMEOBJECT_TEMPLATE, GetEntry(), spellCaster, this);
@@ -1602,7 +1616,11 @@ void GameObject::Use(Unit* user, SpellEntry const* spellInfo)
         case GAMEOBJECT_TYPE_DOOR:                          // 0
         {
             // doors never really despawn, only reset to default state/flags
+            // a door a player (not a spell) activates is usable again a second later, unless it closes by itself
+            bool const activates = m_lootState == GO_READY;
             UseDoorOrButton();
+            if (activates && user->IsPlayer() && !spellInfo && !GetGOInfo()->GetAutoCloseTime())
+                m_inUseEndTime = GetMap()->GetCurrentClockTime() + std::chrono::seconds(1);
 
             // activate script
             if (!scriptReturnValue)
