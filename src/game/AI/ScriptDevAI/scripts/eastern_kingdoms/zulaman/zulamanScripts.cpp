@@ -2195,8 +2195,10 @@ bool GOUse_go_wooden_door(Player* player, GameObject* go)
     if (!instance)
         return false;
 
-    if (instance->GetData(TYPE_MALACRASS) == DONE)
+    if (instance->GetData(TYPE_MALACRASS) == DONE && instance->GetData(TYPE_ZULJIN) == NOT_STARTED)
     {
+        instance->SetData(TYPE_ZULJIN, SPECIAL);
+
         if (Creature* zuljin = instance->GetSingleCreatureFromStorage(NPC_ZULJIN))
             DoScriptText(SAY_INTRO, zuljin, player);
 

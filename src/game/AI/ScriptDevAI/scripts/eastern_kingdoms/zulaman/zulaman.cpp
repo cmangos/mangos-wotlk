@@ -286,6 +286,12 @@ void instance_zulaman::OnObjectCreate(GameObject* pGo)
         case GO_WOODEN_DOOR:
             if (m_auiEncounter[TYPE_MALACRASS] == DONE)
                 pGo->RemoveFlag(GAMEOBJECT_FLAGS, GO_FLAG_LOCKED);
+            // a player opening the door sets TYPE_ZULJIN to SPECIAL: the door then stays open for good
+            if (m_auiEncounter[TYPE_ZULJIN] != NOT_STARTED)
+            {
+                pGo->SetFlag(GAMEOBJECT_FLAGS, GO_FLAG_NO_INTERACT);
+                pGo->SetGoState(GO_STATE_ACTIVE);
+            }
             break;
         case GO_FIRE_DOOR:
             break;
@@ -443,7 +449,9 @@ void instance_zulaman::SetData(uint32 type, uint32 data)
             break;
         case TYPE_ZULJIN:
             m_auiEncounter[type] = data;
-            if (data != IN_PROGRESS) // start is done with delay in boss script
+            if (data == SPECIAL) // a player opened the Wooden Door: it stays open for good
+                DoToggleGameObjectFlags(GO_WOODEN_DOOR, GO_FLAG_NO_INTERACT, true);
+            else if (data != IN_PROGRESS) // start is done with delay in boss script
                 DoUseOpenableObject(GO_FIRE_DOOR, true);
             if (data == DONE)
             {
@@ -507,7 +515,7 @@ void instance_zulaman::SetData(uint32 type, uint32 data)
         SpawnMalacrass();
     }
 
-    if (data == DONE || type == TYPE_RUN_EVENT_TIME || type == TYPE_EVENT_RUN)
+    if (data == DONE || data == SPECIAL || type == TYPE_RUN_EVENT_TIME || type == TYPE_EVENT_RUN)
     {
         OUT_SAVE_INST_DATA;
 
