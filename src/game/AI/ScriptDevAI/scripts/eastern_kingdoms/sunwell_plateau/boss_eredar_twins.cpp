@@ -630,7 +630,6 @@ struct DarkFlameShadowAura : public AuraScript
 
     SpellAuraProcResult OnProc(Aura* /*aura*/, ProcExecutionData& procData) const override
     {
-        procData.cooldown = 1;
         if (procData.source->HasAura(SPELL_FLAME_TOUCHED))
         {
             procData.source->RemoveAurasDueToSpell(SPELL_FLAME_TOUCHED);
@@ -663,7 +662,6 @@ struct DarkFlameFireAura : public AuraScript
 
     SpellAuraProcResult OnProc(Aura* /*aura*/, ProcExecutionData& procData) const override
     {
-        procData.cooldown = 1;
         if (procData.source->HasAura(SPELL_DARK_TOUCHED))
         {
             procData.source->RemoveAurasDueToSpell(SPELL_DARK_TOUCHED);

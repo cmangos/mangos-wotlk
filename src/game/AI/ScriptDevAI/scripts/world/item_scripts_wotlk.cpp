@@ -135,7 +135,6 @@ struct Icecrown25MeleeTrinket : public AuraScript
             return SPELL_AURA_PROC_FAILED;
         uint32 spellToCast = spellArray[urand(0, spellArray.size() - 1)];
         procData.triggeredSpellId = spellToCast;
-        procData.cooldown = std::chrono::seconds(1min + 45s).count();
         return SPELL_AURA_PROC_OK;
     }
 };
