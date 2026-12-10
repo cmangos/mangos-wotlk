@@ -2044,7 +2044,7 @@ INSERT INTO script_texts (entry,content_default,sound,type,language,emote,broadc
 ('-1000121','Falcon Watch, at last! Now, where''s my... Oh no! My pack, it''s missing! Where has -','0','0','1','0','13292','wounded elf SAY_ELF_COMPLETE'),
 ('-1000122','You won''t keep me from getting to Falcon Watch!','0','0','1','0','13659','wounded elf SAY_ELF_AGGRO'),
 
-('-1000123','Ready when you are, $c.','0','0','0','15','61828','big will SAY_BIG_WILL_READY'),
+('-1000123','Ready when you are, warrior.','0','0','0','15','2421','big will SAY_BIG_WILL_READY'),
 ('-1000124','The Affray has begun. $n, get ready to fight!','0','0','0','0','2301','twiggy SAY_TWIGGY_BEGIN'),
 ('-1000125','You! Enter the fray!','0','0','0','0','2318','twiggy SAY_TWIGGY_FRAY'),
 ('-1000126','Challenger is down!','0','0','0','0','2355','twiggy SAY_TWIGGY_DOWN'),
