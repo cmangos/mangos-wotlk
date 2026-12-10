@@ -149,7 +149,9 @@ struct npc_prison_event_controllerAI : public ScriptedAI
         switch (pSummoned->GetEntry())
         {
             case NPC_AZURE_CAPTAIN:
-                DoScriptText(EMOTE_DRAGONFLIGHT_PORTAL, pSummoned);
+                if (m_pInstance)
+                    if (Creature* pSinclari = m_pInstance->GetSingleCreatureFromStorage(NPC_SINCLARI_ALT))
+                        DoScriptText(EMOTE_DRAGONFLIGHT_PORTAL, pSinclari);
                 [[fallthrough]];
             case NPC_AZURE_RAIDER:
             case NPC_AZURE_SORCEROR:
@@ -331,12 +333,16 @@ struct npc_teleportation_portalAI : public ScriptedAI
                 m_creature->ForcedDespawn(5000);
                 break;
             case NPC_PORTAL_GUARDIAN:
-                DoScriptText(EMOTE_GUARDIAN_PORTAL, pSummoned);
+                if (m_pInstance)
+                    if (Creature* pSinclari = m_pInstance->GetSingleCreatureFromStorage(NPC_SINCLARI_ALT))
+                        DoScriptText(EMOTE_GUARDIAN_PORTAL, pSinclari);
                 DoCastSpellIfCan(pSummoned, SPELL_PORTAL_CHANNEL);
                 break;
             case NPC_PORTAL_KEEPER_1:
             case NPC_PORTAL_KEEPER_2:
-                DoScriptText(EMOTE_KEEPER_PORTAL, pSummoned);
+                if (m_pInstance)
+                    if (Creature* pSinclari = m_pInstance->GetSingleCreatureFromStorage(NPC_SINCLARI_ALT))
+                        DoScriptText(EMOTE_KEEPER_PORTAL, pSinclari);
                 DoCastSpellIfCan(pSummoned, SPELL_PORTAL_CHANNEL);
                 break;
         }

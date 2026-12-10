@@ -5862,7 +5862,7 @@ INSERT INTO script_texts (entry,content_default,sound,type,language,emote,broadc
 
 ('-1608005','A Portal Guardian defends the new portal!','0','3','0','0','32995','EMOTE_GUARDIAN_PORTAL'),
 ('-1608006','An elite Blue Dragonflight squad appears from the portal!','0','3','0','0','32994','EMOTE_DRAGONFLIGHT_PORTAL'),
-('-1608007','A Guardian Keeper emerges from the portal!','0','3','0','0','0','EMOTE_KEEPER_PORTAL'),
+('-1608007','A Portal Keeper emerges from the portal!','0','3','0','0','32996','EMOTE_KEEPER_PORTAL'),
 
 ('-1608008','Free to--mm--fly now. Ra-aak... Not find us--ekh-ekh! Escape!','14218','1','0','0','31328','erekem SAY_RELEASE_EREKEM'),
 ('-1608009','I... am fury... unrestrained!','14229','1','0','0','31330','ichoron SAY_RELEASE_ICHORON'),
