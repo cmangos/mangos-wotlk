@@ -400,12 +400,6 @@ struct RenewedHope : public AuraScript
     {
         if (target->HasAura(6788)) chance += aura->GetModifier()->m_amount; // Weakened Soul
     }
-
-    SpellAuraProcResult OnProc(Aura* aura, ProcExecutionData& procData) const override
-    {
-        procData.cooldown = aura->GetSpellProto()->CalculateSimpleValue(EFFECT_INDEX_2);
-        return SPELL_AURA_PROC_OK;
-    }
 };
 
 // 63944 - RenewedHope
