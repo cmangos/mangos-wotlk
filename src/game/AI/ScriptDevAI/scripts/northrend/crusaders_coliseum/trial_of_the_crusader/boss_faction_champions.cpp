@@ -654,7 +654,8 @@ struct boss_crusader_paladin_holyAI : public trial_crusader_commonAI
             uiSpellTimer = m_aPaladinHealerAbilities[uiIndex].m_uiCooldown;
         }
 
-        if (!m_uiSpellTimer[uiIndex])
+        // the crowd control event sets no ability index, hence no cooldown
+        if (uiIndex >= m_uiMaxAbilities || !m_uiSpellTimer[uiIndex])
         {
             if (DoCastSpellIfCan(pSender, uiSpellEntry) == CAST_OK)
             {
@@ -724,7 +725,8 @@ struct boss_crusader_priest_discAI : public trial_crusader_commonAI
             uiSpellTimer = m_aPriestHealerAbilities[uiIndex].m_uiCooldown;
         }
 
-        if (!m_uiSpellTimer[uiIndex])
+        // the crowd control event sets no ability index, hence no cooldown
+        if (uiIndex >= m_uiMaxAbilities || !m_uiSpellTimer[uiIndex])
         {
             if (DoCastSpellIfCan(pSender, uiSpellEntry) == CAST_OK)
             {
@@ -794,7 +796,8 @@ struct boss_crusader_shaman_restoAI : public trial_crusader_commonAI
             uiSpellTimer = m_aShamanHealerAbilities[uiIndex].m_uiCooldown;
         }
 
-        if (!m_uiSpellTimer[uiIndex])
+        // the crowd control event sets no ability index, hence no cooldown
+        if (uiIndex >= m_uiMaxAbilities || !m_uiSpellTimer[uiIndex])
         {
             if (DoCastSpellIfCan(pSender, uiSpellEntry) == CAST_OK)
             {
@@ -1033,7 +1036,8 @@ struct boss_crusader_priest_shadowAI : public trial_crusader_commonAI
             uiSpellTimer = m_aPriestDamageAbilities[uiIndex].m_uiCooldown;
         }
 
-        if (!m_uiSpellTimer[uiIndex])
+        // the crowd control event sets no ability index, hence no cooldown
+        if (uiIndex >= m_uiMaxAbilities || !m_uiSpellTimer[uiIndex])
         {
             if (DoCastSpellIfCan(pSender, uiSpellEntry) == CAST_OK)
             {
