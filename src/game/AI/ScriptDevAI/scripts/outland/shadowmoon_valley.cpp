@@ -2548,6 +2548,10 @@ struct npc_veneratus_spawn_nodeAI : public Scripted_NoMovementAI
         // Check for the spirit hunter in order to spawn Veneratus; this will replace missing spells 36614 (dummy periodic spell) and 36616 (summon spell)
         if (pWho->GetEntry() == NPC_SPIRIT_HUNTER && m_creature->IsWithinDistInMap(pWho, 40.0f) && m_creature->IsWithinLOSInMap(pWho))
         {
+            // one Veneratus at a time: the spawn nodes lie within 210 yards of each other
+            if (GetClosestCreatureWithEntry(m_creature, NPC_VENERATUS, 210.0f))
+                return;
+
             DoScriptText(SAY_VENERATUS_SPAWN, pWho);
             m_creature->SummonCreature(NPC_VENERATUS, 0, 0, 0, 0, TEMPSPAWN_TIMED_OOC_OR_DEAD_DESPAWN, 60000);
             m_creature->ForcedDespawn();
