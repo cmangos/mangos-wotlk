@@ -144,18 +144,10 @@ struct Icecrown25MeleeTrinket : public AuraScript
 // 64415 Val'anyr Hammer of Ancient Kings - Equip Effect
 struct ValanyrEquipEffect : public AuraScript
 {
-    bool OnCheckProc(Aura* /*aura*/, ProcExecutionData& procData) const override
-    {
-        if (procData.healthGain == 0)
-            return false;
-        return true;
-    }
-
-    SpellAuraProcResult OnProc(Aura* aura, ProcExecutionData& procData) const override
+    SpellAuraProcResult OnProc(Aura* /*aura*/, ProcExecutionData& procData) const override
     {
         if (!IsPositiveSpell(procData.spellInfo->Id))
             return SPELL_AURA_PROC_FAILED;
-        procData.cooldown = 45;
         return SPELL_AURA_PROC_OK;
     }
 };
