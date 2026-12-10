@@ -3378,6 +3378,7 @@ struct npc_dragonmaw_racerAI : public ScriptedAI
         m_creature->SetLevitate(false);
         m_creature->SetWalk(true);
         m_uiAttackTimer = 0;
+        m_creature->RemoveAurasDueToSpell(dragonmawRacesScriptInfo[m_racerId].checkSpellId);
         m_creature->RemoveAurasDueToSpell(dragonmawRacesScriptInfo[m_racerId].burstSpellId);
         if (Player* pPlayer = m_creature->GetMap()->GetPlayer(m_playerRacerGuid))
         {
