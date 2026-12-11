@@ -216,6 +216,11 @@ void SpawnGroup::Spawn(bool forced, bool ignoreRespawntime)
         return entry;
     };
 
+    auto pickEntry = [&](const SpawnGroupDbGuids* guids) -> uint32
+    {
+        return GetObjectTypeId() == TYPEID_UNIT ? pickCreatureEntry(guids) : pickGoEntry(guids);
+    };
+
     auto eraseEntry = [&](uint32 entry)
     {
         if (entry)
@@ -357,13 +362,13 @@ void SpawnGroup::Spawn(bool forced, bool ignoreRespawntime)
         eligibleGuids.resize(std::min(eligibleGuids.size(), m_entry.MaxCount - m_objects.size())); // now we have final count for processing
 
         // pick static and random entry first in dungeons so spawn group logic can decide after
-        if (m_map.IsDungeon() && GetObjectTypeId() == TYPEID_UNIT)
+        if (KeepsChosenSpawns())
         {
             for (auto data : eligibleGuids)
             {
                 if (data->RandomEntry || data->OwnEntry)
                 {
-                    uint32 entry = pickCreatureEntry(data);
+                    uint32 entry = pickEntry(data);
                     m_chosenEntries[data->DbGuid] = entry;
                     eraseEntry(entry);
                 }
@@ -372,7 +377,7 @@ void SpawnGroup::Spawn(bool forced, bool ignoreRespawntime)
             {
                 if (!data->RandomEntry && !data->OwnEntry)
                 {
-                    uint32 entry = pickCreatureEntry(data);
+                    uint32 entry = pickEntry(data);
                     m_chosenEntries[data->DbGuid] = entry;
                     eraseEntry(entry);
                 }
@@ -382,7 +387,7 @@ void SpawnGroup::Spawn(bool forced, bool ignoreRespawntime)
     else // squad code
     {
         auto& chosenSquad = m_entry.Squads[m_chosenSquad];
-        if (m_map.IsDungeon() && GetObjectTypeId() == TYPEID_UNIT)
+        if (KeepsChosenSpawns())
             for (auto& squadSpawn : chosenSquad.GuidToEntry)
                 m_chosenEntries[squadSpawn.first] = squadSpawn.second;
     }
@@ -391,8 +396,8 @@ void SpawnGroup::Spawn(bool forced, bool ignoreRespawntime)
     {
         uint32 dbGuid = (*itr)->DbGuid;
         uint32 entry = 0;
-        // creatures pick random entry on first spawn in dungeons - else always pick random entry
-        if (m_map.IsDungeon() && GetObjectTypeId() == TYPEID_UNIT)
+        // groups keeping their chosen spawns in dungeons use the entry picked above - else always pick random entry
+        if (KeepsChosenSpawns())
             entry = m_chosenEntries[dbGuid]; // only held in memory - implement saving to db if it becomes a major issue
         else
         {
@@ -710,6 +715,11 @@ bool CreatureGroup::HasGroupMember(WorldObject* wo) const
     return m_objects.find(wo->GetDbGuid()) != m_objects.end();
 }
 
+bool CreatureGroup::KeepsChosenSpawns() const
+{
+    return m_map.IsDungeon();
+}
+
 void CreatureGroup::ClearRespawnTimes()
 {
     time_t now = time(nullptr);
@@ -751,6 +761,11 @@ void GameObjectGroup::Despawn(uint32 timeMSToDespawn /*= 0*/, uint32 forcedDespa
     }
     if (timeMSToDespawn == 0) // only when instant - clears grid unloaded cases
         m_objects.clear();
+}
+
+bool GameObjectGroup::KeepsChosenSpawns() const
+{
+    return m_map.IsDungeon() && (m_entry.Flags & GAMEOBJECT_GROUP_KEEP_SPAWNS_IN_DUNGEON) != 0;
 }
 
 ////////////////////
