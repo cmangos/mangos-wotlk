@@ -1119,6 +1119,8 @@ struct boss_thaladred_the_darkenerAI : public advisor_base_ai
         advisor_base_ai::SpellHit(caster, spellInfo);
         if (spellInfo->Id == SPELL_TRIGGER_CREATURE_SPECIAL)
         {
+            // the spell holds its cooldown until an event (SPELL_ATTR_COOLDOWN_ON_EVENT): the gaze is that event
+            m_creature->AddCooldown(*spellInfo); // will use spell list cooldown
             SelectAttackingTargetParams parameters;
             parameters.range.minRange = 0.f;
             parameters.range.maxRange = 200.f;
