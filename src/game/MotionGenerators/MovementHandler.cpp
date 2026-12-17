@@ -975,6 +975,11 @@ void WorldSession::HandleMoverRelocation(MovementInfo& movementInfo)
     }
     else                                                    // creature charmed
     {
+        // TrinityCore and AzerothCore persist the complete movement record
+        // for every controlled mover before relocation. CMaNGOS previously
+        // updated only the creature's world coordinates here, leaving its
+        // transport-local orientation stale for the next transport update.
+        mover->m_movementInfo = movementInfo;
         if (mover->IsInWorld())
         {
             // the creature keeps the movement state its client sends, as a player does, while both place it on the same transport
