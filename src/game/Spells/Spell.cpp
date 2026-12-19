@@ -5393,7 +5393,8 @@ SpellCastResult Spell::CheckOrTakeRunePower(bool take, bool hit)
 
 void Spell::TakeAmmo() const
 {
-    if (m_attackType == RANGED_ATTACK && m_trueCaster->IsPlayer())
+    // SPELL_DAMAGE_CLASS_RANGED alone does not imply use of the ranged weapon (e.g. Thunder Clap, Shockwave)
+    if (m_attackType == RANGED_ATTACK && IsRangedSpell() && m_trueCaster->IsPlayer())
     {
         Player* player = static_cast<Player*>(m_trueCaster);
         Item* pItem = player->GetWeaponForAttack(RANGED_ATTACK, true, false);
