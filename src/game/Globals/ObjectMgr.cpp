@@ -7535,32 +7535,28 @@ void ObjectMgr::PackGroupIds()
     sLog.outString();
 }
 
+// The id after the highest one used, 1 for an empty table. MAX gives a row for an empty table too: no row is a failed query,
+// and going on with 1 would delete the items of all the characters and give ids already used.
+static uint64 GetNextId(DatabaseType& database, char const* sql)
+{
+    std::unique_ptr<QueryResult> result = database.Query(sql);
+    if (!result)
+    {
+        sLog.outError("Failed query at startup, the server stops to protect the characters: %s", sql);
+        Log::WaitBeforeContinueIfNeed();
+        exit(1);
+    }
+
+    return (*result)[0].GetUInt64() + 1;
+}
+
 void ObjectMgr::SetHighestGuids()
 {
-    auto result = CharacterDatabase.Query("SELECT MAX(guid) FROM characters");
-    if (result)
-    {
-        m_CharGuids.Set((*result)[0].GetUInt32() + 1);
-    }
+    m_CharGuids.Set(uint32(GetNextId(CharacterDatabase, "SELECT MAX(guid) FROM characters")));
+    m_FirstTemporaryCreatureGuid = uint32(GetNextId(WorldDatabase, "SELECT MAX(guid) FROM creature"));
+    m_ItemGuids.Set(uint32(GetNextId(CharacterDatabase, "SELECT MAX(guid) FROM item_instance")));
 
-    result = WorldDatabase.Query("SELECT MAX(guid) FROM creature");
-    if (result)
-    {
-        m_FirstTemporaryCreatureGuid = (*result)[0].GetUInt32() + 1;
-    }
-
-    result = CharacterDatabase.Query("SELECT MAX(guid) FROM item_instance");
-    if (result)
-    {
-        m_ItemGuids.Set((*result)[0].GetUInt32() + 1);
-    }
-
-    uint32 newInstanceId = 0;
-    result = CharacterDatabase.Query("SELECT MAX(id) FROM instance");
-    if (result)
-    {
-        newInstanceId = (*result)[0].GetUInt32() + 1;
-    }
+    uint32 newInstanceId = uint32(GetNextId(CharacterDatabase, "SELECT MAX(id) FROM instance"));
 
     // new ids start after the ids PackInstances gave to the stored instances, even the ones deleted since
     if (newInstanceId < sMapPersistentStateMgr.GetFirstNewInstanceId())
@@ -7576,53 +7572,14 @@ void ObjectMgr::SetHighestGuids()
     CharacterDatabase.PExecute("DELETE FROM guild_bank_item WHERE item_guid >= '%u'", m_ItemGuids.GetNextAfterMaxUsed());
     CharacterDatabase.CommitTransaction();
 
-    result = WorldDatabase.Query("SELECT MAX(guid) FROM gameobject");
-    if (result)
-    {
-        m_FirstTemporaryGameObjectGuid = (*result)[0].GetUInt32() + 1;
-    }
-
-    result = CharacterDatabase.Query("SELECT MAX(id) FROM auction");
-    if (result)
-    {
-        m_AuctionIds.Set((*result)[0].GetUInt32() + 1);
-    }
-
-    result = CharacterDatabase.Query("SELECT MAX(id) FROM mail");
-    if (result)
-    {
-        m_MailIds.Set((*result)[0].GetUInt32() + 1);
-    }
-
-    result = CharacterDatabase.Query("SELECT MAX(guid) FROM corpse");
-    if (result)
-    {
-        m_CorpseGuids.Set((*result)[0].GetUInt32() + 1);
-    }
-
-    result = CharacterDatabase.Query("SELECT MAX(arenateamid) FROM arena_team");
-    if (result)
-    {
-        m_ArenaTeamIds.Set((*result)[0].GetUInt32() + 1);
-    }
-
-    result = CharacterDatabase.Query("SELECT MAX(setguid) FROM character_equipmentsets");
-    if (result)
-    {
-        m_EquipmentSetIds.Set((*result)[0].GetUInt64() + 1);
-    }
-
-    result = CharacterDatabase.Query("SELECT MAX(guildid) FROM guild");
-    if (result)
-    {
-        m_GuildIds.Set((*result)[0].GetUInt32() + 1);
-    }
-
-    result = CharacterDatabase.Query("SELECT MAX(groupId) FROM `groups`");
-    if (result)
-    {
-        m_GroupGuids.Set((*result)[0].GetUInt32() + 1);
-    }
+    m_FirstTemporaryGameObjectGuid = uint32(GetNextId(WorldDatabase, "SELECT MAX(guid) FROM gameobject"));
+    m_AuctionIds.Set(uint32(GetNextId(CharacterDatabase, "SELECT MAX(id) FROM auction")));
+    m_MailIds.Set(uint32(GetNextId(CharacterDatabase, "SELECT MAX(id) FROM mail")));
+    m_CorpseGuids.Set(uint32(GetNextId(CharacterDatabase, "SELECT MAX(guid) FROM corpse")));
+    m_ArenaTeamIds.Set(uint32(GetNextId(CharacterDatabase, "SELECT MAX(arenateamid) FROM arena_team")));
+    m_EquipmentSetIds.Set(GetNextId(CharacterDatabase, "SELECT MAX(setguid) FROM character_equipmentsets"));
+    m_GuildIds.Set(uint32(GetNextId(CharacterDatabase, "SELECT MAX(guildid) FROM guild")));
+    m_GroupGuids.Set(uint32(GetNextId(CharacterDatabase, "SELECT MAX(groupId) FROM `groups`")));
 
     // setup reserved ranges for static guids spawn
     m_StaticCreatureGuids.Set(m_FirstTemporaryCreatureGuid);
