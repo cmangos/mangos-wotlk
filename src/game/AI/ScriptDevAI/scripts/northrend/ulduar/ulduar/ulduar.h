@@ -229,10 +229,6 @@ enum
 
     TYPE_ACHIEV_CAT_LADY        = 0,
     TYPE_ACHIEV_NINE_LIVES      = 1,
-    TYPE_ACHIEV_STEELBREAKER    = 2,
-    TYPE_ACHIEV_BRUNDIR         = 3,
-    TYPE_ACHIEV_MOLGEIM         = 4,
-    TYPE_ACHIEV_STUNNED         = 5,
     TYPE_ACHIEV_SHATTERED       = 6,
     TYPE_ACHIEV_QUICK_SHAVE     = 7,
     TYPE_ACHIEV_SHUTOUT         = 8,

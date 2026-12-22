@@ -24,6 +24,7 @@ EndScriptData */
 #include "AI/ScriptDevAI/include/sc_common.h"
 #include "ulduar.h"
 #include "AI/ScriptDevAI/base/BossAI.h"
+#include "World/WorldStateDefines.h"
 
 enum
 {
@@ -268,7 +269,7 @@ struct boss_brundirAI : public BossAI
             case SPELL_CHAIN_LIGHTNING_H:
             case SPELL_LIGHTNING_WHIRL_DAMAGE:
             case SPELL_LIGHTNING_WHIRL_DAMAGE_H:
-                m_instance->SetSpecialAchievementCriteria(TYPE_ACHIEV_STUNNED, false);
+                m_creature->GetMap()->GetVariableManager().SetVariable(WORLD_STATE_IRON_COUNCIL_BRUNDIR_LIGHTNING_SPELL_HIT, 1);
                 break;
         }
     }
