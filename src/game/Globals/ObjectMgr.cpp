@@ -6680,8 +6680,8 @@ void ObjectMgr::LoadTrainerGreetingLocales()
 
 void ObjectMgr::GenerateZoneAndAreaIds()
 {
-    WorldDatabase.DirectExecute("TRUNCATE creature_zone");
-    WorldDatabase.DirectExecute("TRUNCATE gameobject_zone");
+    WorldDatabase.DirectExecute(_TRUNCATE_ " creature_zone");
+    WorldDatabase.DirectExecute(_TRUNCATE_ " gameobject_zone");
 
     std::string baseCreature = "INSERT INTO creature_zone(Guid, ZoneId, AreaId, WmoGroupId) VALUES";
     int i = 0;
