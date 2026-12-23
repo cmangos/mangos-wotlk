@@ -181,9 +181,6 @@ set(CMAKE_INSTALL_NAME_DIR ${LIBS_DIR})
 
 # Win32 delivered packages
 if(WIN32 AND (BUILD_GAME_SERVER OR BUILD_LOGIN_SERVER OR BUILD_EXTRACTORS))
-  if(SQLITE)
-    find_package(SQLite3 REQUIRED)
-  endif()
   # the cache variables of FindOpenSSL, so that it takes the provided libraries and defines the OpenSSL:: targets
   set(OPENSSL_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/dep/lib/include" CACHE PATH "OpenSSL headers")
   set(LIB_EAY_DEBUG "${CMAKE_SOURCE_DIR}/dep/lib/${DEP_ARCH}_debug/libcrypto.lib" CACHE FILEPATH "OpenSSL debug crypto library")
@@ -197,8 +194,6 @@ endif()
 if(UNIX AND (BUILD_GAME_SERVER OR BUILD_LOGIN_SERVER OR BUILD_EXTRACTORS))
   if(POSTGRESQL)
     find_package(PostgreSQL REQUIRED)
-  elseif(SQLITE)
-    find_package(SQLite3 REQUIRED)
   endif()
 
   find_package(OpenSSL REQUIRED)
