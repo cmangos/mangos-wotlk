@@ -137,6 +137,7 @@ int main(int argc, char* argv[])
         switch (::tolower(serviceParameter[0]))
         {
             case 'r':
+                // before the first use of sLog: its threads would not follow
                 startDaemon();
                 break;
             case 's':
