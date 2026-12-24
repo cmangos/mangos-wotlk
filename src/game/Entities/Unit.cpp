@@ -2484,7 +2484,7 @@ void Unit::DealMeleeDamage(CalcDamageInfo* calcDamageInfo, bool durabilityLoss)
                 // ...or immuned
                 if (IsImmuneToDamage(GetSpellSchoolMask(spellProto)))
                 {
-                    Unit::SendSpellOrDamageImmune(victim->GetObjectGuid(), this, spellProto->Id);
+                    Unit::SendSpellOrDamageImmune(victim->GetObjectGuid(), this, spellProto->Id, false);
                     continue;
                 }
 
@@ -7028,13 +7028,13 @@ void Unit::SendSpellDamageResist(Unit* target, uint32 spellId) const
     SendMessageToSet(data, true);
 }
 
-void Unit::SendSpellOrDamageImmune(ObjectGuid casterGuid, Unit* target, uint32 spellID)
+void Unit::SendSpellOrDamageImmune(ObjectGuid casterGuid, Unit* target, uint32 spellId, bool isPeriodic)
 {
     WorldPacket data(SMSG_SPELLORDAMAGE_IMMUNE, (8 + 8 + 4 + 1));
     data << casterGuid;
     data << target->GetObjectGuid();
-    data << uint32(spellID);
-    data << uint8(0);
+    data << uint32(spellId);
+    data << uint8(isPeriodic);
     target->SendMessageToSet(data, true);
 }
 

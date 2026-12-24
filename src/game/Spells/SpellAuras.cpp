@@ -8139,7 +8139,7 @@ void Aura::PeriodicTick()
             {
                 if (target->IsImmuneToDamage(GetSpellSchoolMask(spellProto)))
                 {
-                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id);
+                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id, true);
                     break;
                 }
             }
@@ -8252,7 +8252,7 @@ void Aura::PeriodicTick()
             {
                 if (target->IsImmuneToDamage(GetSpellSchoolMask(spellProto)))
                 {
-                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id);
+                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id, true);
                     break;
                 }
             }
@@ -8370,7 +8370,7 @@ void Aura::PeriodicTick()
             // first aid confirmed to work through immune when selfcast
             if (pCaster != target && target->IsImmuneToSchool(spellProto, (1 << GetEffIndex()))) // TODO: Check if we need to check for avoiding immune
             {
-                Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id);
+                Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id, true);
                 break;
             }
 
@@ -8453,7 +8453,7 @@ void Aura::PeriodicTick()
             {
                 if (target->IsImmuneToDamage(GetSpellSchoolMask(spellProto)))
                 {
-                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id);
+                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id, true);
                     break;
                 }
             }
@@ -8513,7 +8513,7 @@ void Aura::PeriodicTick()
                 {
                     // likely need to ignore all of them but the only case is periodic energize
                     if (!spellProto->HasAttribute(SPELL_ATTR_DO_NOT_LOG_IMMUNE_MISSES))
-                        Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id);
+                        Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id, true);
                     break;
                 }
             }
@@ -8560,7 +8560,7 @@ void Aura::PeriodicTick()
             {
                 if (target->IsImmuneToSchool(spellProto, (1 << GetEffIndex())))
                 {
-                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id);
+                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id, true);
                     break;
                 }
             }
@@ -8598,7 +8598,7 @@ void Aura::PeriodicTick()
             {
                 if (target->IsImmuneToDamage(GetSpellSchoolMask(spellProto)))
                 {
-                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id);
+                    Unit::SendSpellOrDamageImmune(GetCasterGuid(), target, spellProto->Id, true);
                     break;
                 }
             }
