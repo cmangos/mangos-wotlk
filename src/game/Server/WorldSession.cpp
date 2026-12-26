@@ -802,6 +802,7 @@ void WorldSession::LogoutPlayer()
         if (m_socket)
         {
             m_socket->Close();
+            m_socket->FinalizeSession();
             m_socket = nullptr;
         }
         m_kickSession = false;
