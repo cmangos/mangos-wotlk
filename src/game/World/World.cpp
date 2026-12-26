@@ -1226,6 +1226,9 @@ void World::SetInitialWorldSettings()
     sLog.outString(">>> Game Event Data loaded");
     sLog.outString();
 
+    sLog.outString("Loading Event Names...");
+    sObjectMgr.LoadEventNames();
+
     sLog.outString("Loading WorldState Names...");          // must be before conditions and dbscripts
     sObjectMgr.LoadWorldStateNames();
 

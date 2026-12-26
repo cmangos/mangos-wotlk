@@ -509,6 +509,12 @@ typedef std::vector<CreatureImmunity> CreatureImmunityVector;
 typedef std::map<uint32, CreatureImmunityVector> CreatureImmunitySetMap;
 typedef std::map<uint32, CreatureImmunitySetMap> CreatureImmunityContainer;
 
+struct EventName
+{
+    int32 Id;
+    std::string Name;
+};
+
 struct WorldStateName
 {
     int32 Id;
@@ -774,6 +780,7 @@ class ObjectMgr
         void LoadInstanceEncounters();
         void LoadInstanceTemplate();
         void LoadWorldTemplate();
+        void LoadEventNames();
         void LoadWorldStateNames();
         void LoadConditions();
         void LoadMailLevelRewards();
@@ -1496,6 +1503,7 @@ class ObjectMgr
 
         std::shared_ptr<SpawnGroupEntryContainer> m_spawnGroupContainer;
 
+        std::map<int32, EventName> m_eventName;
         std::map<int32, WorldStateName> m_worldStateNames;
 
         std::unique_ptr<UnitConditionMgr> m_unitConditionMgr;

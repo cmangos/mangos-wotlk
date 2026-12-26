@@ -6142,6 +6142,45 @@ void ObjectMgr::LoadWorldTemplate()
     sLog.outString();
 }
 
+void ObjectMgr::LoadEventNames()
+{
+    std::unique_ptr<QueryResult> result(WorldDatabase.Query("SELECT Id, Name FROM event_name"));
+
+    uint32 count = 0;
+
+    if (!result)
+    {
+        BarGoLink bar(1);
+        bar.step();
+
+        sLog.outString();
+        sLog.outString(">> Loaded %u event names", count);
+        return;
+    }
+
+    BarGoLink bar(result->GetRowCount());
+
+    Field* fields;
+    do
+    {
+        bar.step();
+
+        fields = result->Fetch();
+
+        EventName name;
+        name.Id = fields[0].GetInt32();
+        name.Name = fields[1].GetCppString();
+
+        m_eventName.emplace(name.Id, name);
+
+        ++count;
+    }
+    while (result->NextRow());
+
+    sLog.outString(">> Loaded %u event names", count);
+    sLog.outString();
+}
+
 void ObjectMgr::LoadWorldStateNames()
 {
     std::unique_ptr<QueryResult> result(WorldDatabase.Query("SELECT Id, Name FROM worldstate_name"));
