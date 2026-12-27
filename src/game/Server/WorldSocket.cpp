@@ -634,9 +634,9 @@ bool WorldSocket::HandleAuthSession(WorldPacket& recvPacket)
             }
         }
 
-        // new session
-        if (!(m_session = new WorldSession(id, this, AccountTypes(security), expansion, mutetime, locale, account, accountFlags, otherRaf, isRecruiter)))
-            return false;
+        // new session, deleted here unless the world takes it
+        std::unique_ptr<WorldSession> session = std::make_unique<WorldSession>(id, this, AccountTypes(security), expansion, mutetime, locale, account, accountFlags, otherRaf, isRecruiter);
+        m_session = session.get();
 
         m_session->LoadGlobalAccountData();
         m_session->LoadTutorialsData();
@@ -656,7 +656,7 @@ bool WorldSocket::HandleAuthSession(WorldPacket& recvPacket)
         else
             SendPacket(addonPacket);
 
-        sWorld.AddSession(m_session);
+        sWorld.AddSession(session.release());
     }
 
     return true;
