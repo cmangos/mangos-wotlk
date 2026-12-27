@@ -331,14 +331,14 @@ bool ChatHandler::HandleReloadAllLocalesCommand(char* /*args*/)
 // The commands about the settings are for the console only: they have the passwords of the databases.
 bool ChatHandler::HandleConfigShowCommand(char* /*args*/)
 {
-    SendSysMessage(sConfig.GetSettings().show().c_str());
+    SendSysMessage(sConfig.Show().c_str());
     return true;
 }
 
 bool ChatHandler::HandleConfigListCommand(char* args)
 {
     char const* part = ExtractLiteralArg(&args);
-    SendSysMessage(sConfig.GetSettings().list(part ? part : "").c_str());
+    SendSysMessage(sConfig.List(part ? part : "").c_str());
     return true;
 }
 
@@ -352,7 +352,8 @@ bool ChatHandler::HandleConfigSetCommand(char* args)
         return false;
     }
 
-    auto const changed = sConfig.GetSettings().change(name, args);
+    cm::config::Settings* settings = nullptr;
+    auto const changed = sConfig.Change(name, args, &settings);
     SendSysMessage((changed ? *changed : changed.error()).c_str());
     if (!changed)
     {
@@ -360,7 +361,8 @@ bool ChatHandler::HandleConfigSetCommand(char* args)
         return false;
     }
 
-    SendSysMessage("Used after reload config, or when the server starts again for some of them.");
+    SendSysMessage(settings == &sConfig.GetSettings() ? "Used after reload config, or when the server starts again for some of them."
+                   : "Used when the server starts again, or after the reload command of this module if it has one.");
     return true;
 }
 

@@ -49,6 +49,12 @@ else()
     #file(REMOVE_RECURSE ${CMAKE_CURRENT_SOURCE_DIR}/modules/PlayerBots)
   endif()
 endif()			   
+
+# The servers make their settings there: the folder has to exist
+if(BUILD_GAME_SERVER OR BUILD_LOGIN_SERVER)
+  install(DIRECTORY DESTINATION ${CONF_DIR})
+endif()
+
 if(BUILD_GAME_SERVER)
   add_subdirectory(game)
   add_subdirectory(mangosd)
