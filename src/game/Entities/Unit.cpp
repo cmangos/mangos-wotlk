@@ -11818,9 +11818,8 @@ void Unit::UpdateModelData()
     if (CreatureModelData const* modelData = sObjectMgr.GetCreatureModelData(displayId))
     {
         // creature_model_data has the values of the model at size 1, the size is what the client shows
-        float const size = GetObjectScale() * GetModelScale(displayId);
-        SetFloatValue(UNIT_FIELD_BOUNDINGRADIUS, size * modelData->BoundingRadius);
-        SetFloatValue(UNIT_FIELD_COMBATREACH, size * modelData->CombatReach);
+        SetFloatValue(UNIT_FIELD_BOUNDINGRADIUS, GetObjectScale() * GetModelScale(displayId) * modelData->BoundingRadius);
+        SetFloatValue(UNIT_FIELD_COMBATREACH, GetObjectScale() * GetModelCombatReach(displayId, modelData->CombatReach));
 
         SetBaseWalkSpeed(modelData->SpeedWalk);
         SetModelRunSpeed(modelData->SpeedRun);

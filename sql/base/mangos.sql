@@ -24,7 +24,7 @@ CREATE TABLE `db_version` (
   `version` varchar(120) DEFAULT NULL,
   `creature_ai_version` varchar(120) DEFAULT NULL,
   `cache_id` int(10) DEFAULT '0',
-  `required_14110_01_mangos_creature_model_data` bit(1) DEFAULT NULL
+  `required_14110_02_mangos_creature_model_data_values` bit(1) DEFAULT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='Used DB version notes';
 
 --
@@ -1344,6 +1344,28 @@ CREATE TABLE `creature_model_data` (
 
 LOCK TABLES `creature_model_data` WRITE;
 /*!40000 ALTER TABLE `creature_model_data` DISABLE KEYS */;
+INSERT INTO `creature_model_data` VALUES
+(49,0.306,1.5,2.5,8),
+(50,0.208,1.5,2.5,8),
+(51,0.372,1.5,2.5,8),
+(52,0.236,1.5,2.5,8),
+(53,0.347,1.5,2.5,8),
+(54,0.347,1.5,2.5,8),
+(55,0.389,1.5,2.5,8),
+(56,0.306,1.5,2.5,8),
+(57,0.383,1.5,2.5,8),
+(58,0.383,1.5,2.5,8),
+(59,0.722,3,2.5,8),
+(60,0.698,3,2.5,8),
+(182,0.306,1.5,2.5,8),
+(183,0.306,1.5,2.5,8),
+(185,0.306,1.5,2.5,8),
+(186,0.306,1.5,2.5,8),
+(207,1,1.5,2.5,8),
+(2208,0.383,1.5,2.5,8),
+(2209,0.383,1.5,2.5,8),
+(2248,1,1.5,2.5,8),
+(2250,1,1.5,2.5,8);
 /*!40000 ALTER TABLE `creature_model_data` ENABLE KEYS */;
 UNLOCK TABLES;
 
