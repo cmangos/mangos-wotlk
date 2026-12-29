@@ -1117,6 +1117,9 @@ void World::SetInitialWorldSettings()
     sLog.outString("Loading Item expire converts...");      // must be after LoadItemPrototypes
     sObjectMgr.LoadItemExpireConverts();
 
+    sLog.outString("Loading Creature Model Data...");
+    sObjectMgr.LoadCreatureModelData();
+
     sLog.outString("Loading Creature Model Based Info Data...");
     sObjectMgr.LoadCreatureModelInfo();
 

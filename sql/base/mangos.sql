@@ -24,7 +24,7 @@ CREATE TABLE `db_version` (
   `version` varchar(120) DEFAULT NULL,
   `creature_ai_version` varchar(120) DEFAULT NULL,
   `cache_id` int(10) DEFAULT '0',
-  `required_14108_01_mangos_event_name` bit(1) DEFAULT NULL
+  `required_14110_01_mangos_creature_model_data` bit(1) DEFAULT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='Used DB version notes';
 
 --
@@ -1325,16 +1325,35 @@ LOCK TABLES `creature_loot_template` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `creature_model_data`
+--
+
+DROP TABLE IF EXISTS `creature_model_data`;
+CREATE TABLE `creature_model_data` (
+  `ModelDataId` mediumint(8) unsigned NOT NULL DEFAULT '0',
+  `BoundingRadius` float NOT NULL DEFAULT '0',
+  `CombatReach` float NOT NULL DEFAULT '0',
+  `SpeedWalk` float NOT NULL DEFAULT '0' COMMENT 'yards per second, 0 = 2.5',
+  `SpeedRun` float NOT NULL DEFAULT '0' COMMENT 'yards per second, 0 = 7',
+  PRIMARY KEY (`ModelDataId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
+-- Dumping data for table `creature_model_data`
+--
+
+LOCK TABLES `creature_model_data` WRITE;
+/*!40000 ALTER TABLE `creature_model_data` DISABLE KEYS */;
+/*!40000 ALTER TABLE `creature_model_data` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `creature_model_info`
 --
 
 DROP TABLE IF EXISTS `creature_model_info`;
 CREATE TABLE `creature_model_info` (
   `modelid` mediumint(8) unsigned NOT NULL DEFAULT '0',
-  `bounding_radius` float NOT NULL DEFAULT '0',
-  `combat_reach` float NOT NULL DEFAULT '0',
-  `SpeedWalk` FLOAT NOT NULL DEFAULT '1' COMMENT 'Default walking speed for any creature with model',
-  `SpeedRun` FLOAT NOT NULL DEFAULT '1.14286' COMMENT 'Default running speed for any creature with model',
   `gender` tinyint(3) unsigned NOT NULL DEFAULT '2',
   `modelid_other_gender` mediumint(8) unsigned NOT NULL DEFAULT '0',
   `modelid_alternative` mediumint(8) unsigned NOT NULL DEFAULT '0',
@@ -1348,27 +1367,27 @@ CREATE TABLE `creature_model_info` (
 LOCK TABLES `creature_model_info` WRITE;
 /*!40000 ALTER TABLE `creature_model_info` DISABLE KEYS */;
 INSERT INTO `creature_model_info` VALUES
-(49,0.306,1.5,1,1.14286,0,50,0),
-(50,0.208,1.5,1,1.14286,1,49,0),
-(51,0.372,1.5,1,1.14286,0,52,0),
-(52,0.236,1.5,1,1.14286,1,51,0),
-(53,0.347,1.5,1,1.14286,0,54,0),
-(54,0.347,1.5,1,1.14286,1,53,0),
-(55,0.389,1.5,1,1.14286,0,56,0),
-(56,0.306,1.5,1,1.14286,1,55,0),
-(57,0.383,1.5,1,1.14286,0,58,0),
-(58,0.383,1.5,1,1.14286,1,57,0),
-(59,0.9747,1.5,1,1.14286,0,60,0),
-(60,0.8725,1.5,1,1.14286,1,59,0),
-(1478,0.306,1.5,1,1.14286,0,1479,0),
-(1479,0.306,1.5,1,1.14286,1,1478,0),
-(1563,0.3519,1.5,1,1.14286,0,1564,0),
-(1564,0.3519,1.5,1,1.14286,1,1563,0),
-(10045,1,1.5,1,1.14286,2,0,0),
-(15475,0.383,1.5,1,1.14286,1,15476,0),
-(15476,0.383,1.5,1,1.14286,0,15475,0),
-(16125,1,1.5,1,1.14286,0,16126,0),
-(16126,1,1.5,1,1.14286,1,16125,0);
+(49,0,50,0),
+(50,1,49,0),
+(51,0,52,0),
+(52,1,51,0),
+(53,0,54,0),
+(54,1,53,0),
+(55,0,56,0),
+(56,1,55,0),
+(57,0,58,0),
+(58,1,57,0),
+(59,0,60,0),
+(60,1,59,0),
+(1478,0,1479,0),
+(1479,1,1478,0),
+(1563,0,1564,0),
+(1564,1,1563,0),
+(10045,2,0,0),
+(15475,1,15476,0),
+(15476,0,15475,0),
+(16125,0,16126,0),
+(16126,1,16125,0);
 /*!40000 ALTER TABLE `creature_model_info` ENABLE KEYS */;
 UNLOCK TABLES;
 

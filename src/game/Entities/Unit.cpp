@@ -11814,19 +11814,17 @@ float Unit::GetModelScale(uint32 displayId) const
 
 void Unit::UpdateModelData()
 {
-    if (CreatureModelInfo const* modelInfo = sObjectMgr.GetCreatureModelInfo(GetDisplayId()))
+    uint32 const displayId = GetDisplayId();
+    if (CreatureModelData const* modelData = sObjectMgr.GetCreatureModelData(displayId))
     {
-        // values in database are for the size a wild creature has with this model, tamed pets can have another one
-        uint32 const displayId = GetDisplayId();
-        float const wildScale = IsCreature() ? static_cast<Creature const*>(this)->Creature::GetModelScale(displayId) : GetModelScale(displayId);
-        float const scale = GetObjectScale() * GetModelScale(displayId) / wildScale;
-        SetFloatValue(UNIT_FIELD_BOUNDINGRADIUS, scale * modelInfo->bounding_radius);
+        // creature_model_data has the values of the model at size 1, the size is what the client shows
+        float const size = GetObjectScale() * GetModelScale(displayId);
+        SetFloatValue(UNIT_FIELD_BOUNDINGRADIUS, size * modelData->BoundingRadius);
+        SetFloatValue(UNIT_FIELD_COMBATREACH, size * modelData->CombatReach);
 
-        SetFloatValue(UNIT_FIELD_COMBATREACH, scale * modelInfo->combat_reach);
-
-        SetBaseWalkSpeed(modelInfo->SpeedWalk);
-        SetModelRunSpeed(modelInfo->SpeedRun);
-        SetBaseRunSpeed(modelInfo->SpeedRun, false);
+        SetBaseWalkSpeed(modelData->SpeedWalk);
+        SetModelRunSpeed(modelData->SpeedRun);
+        SetBaseRunSpeed(modelData->SpeedRun, false);
     }
 }
 
