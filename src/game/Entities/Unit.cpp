@@ -11816,10 +11816,13 @@ void Unit::UpdateModelData()
 {
     if (CreatureModelInfo const* modelInfo = sObjectMgr.GetCreatureModelInfo(GetDisplayId()))
     {
-        // we expect values in database to be relative to scale = 1.0
-        SetFloatValue(UNIT_FIELD_BOUNDINGRADIUS, GetObjectScale() * modelInfo->bounding_radius);
+        // values in database are for the size a wild creature has with this model, tamed pets can have another one
+        uint32 const displayId = GetDisplayId();
+        float const wildScale = IsCreature() ? static_cast<Creature const*>(this)->Creature::GetModelScale(displayId) : GetModelScale(displayId);
+        float const scale = GetObjectScale() * GetModelScale(displayId) / wildScale;
+        SetFloatValue(UNIT_FIELD_BOUNDINGRADIUS, scale * modelInfo->bounding_radius);
 
-        SetFloatValue(UNIT_FIELD_COMBATREACH, GetObjectScale() * modelInfo->combat_reach);
+        SetFloatValue(UNIT_FIELD_COMBATREACH, scale * modelInfo->combat_reach);
 
         SetBaseWalkSpeed(modelInfo->SpeedWalk);
         SetModelRunSpeed(modelInfo->SpeedRun);
