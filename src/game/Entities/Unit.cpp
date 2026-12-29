@@ -11807,6 +11807,11 @@ void Unit::RestoreDisplayId()
     SetDisplayId(GetNativeDisplayId());
 }
 
+float Unit::GetModelScale(uint32 displayId) const
+{
+    return GetCreatureModelScale(displayId);
+}
+
 void Unit::UpdateModelData()
 {
     if (CreatureModelInfo const* modelInfo = sObjectMgr.GetCreatureModelInfo(GetDisplayId()))

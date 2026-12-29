@@ -99,6 +99,10 @@ PvPDifficultyEntry const* GetBattlegroundBracketByLevel(uint32 mapid, uint32 lev
 PvPDifficultyEntry const* GetBattlegroundBracketById(uint32 mapid, BattleGroundBracketId id);
 
 uint32 GetCreatureModelRace(uint32 modelId);
+// size a creature family has at the given level, 0 if the family has no size data
+float GetCreatureFamilyScale(uint32 familyId, uint32 level);
+// size the client gives to a creature with this model at scale 1, familyId 0 = model only
+float GetCreatureModelScale(uint32 displayId, uint32 familyId = 0, uint32 level = 0);
 float GetModelMidpoint(uint32 modelId);
 
 uint32 GetDefaultMapLight(uint32 mapId);

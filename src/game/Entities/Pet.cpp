@@ -998,6 +998,19 @@ bool Pet::CreateBaseAtCreature(Creature* creature)
     return true;
 }
 
+float Pet::GetModelScale(uint32 displayId) const
+{
+    // pets of players always have the size of their family, whatever model they show
+    if (isControlled())
+    {
+        float const familyScale = GetCreatureFamilyScale(GetCreatureInfo()->Family, GetLevel());
+        if (familyScale > 0.0f)
+            return familyScale;
+    }
+
+    return Creature::GetModelScale(displayId);
+}
+
 void Pet::InitStatsForLevel(uint32 petlevel)
 {
     Unit* owner = GetOwner();
