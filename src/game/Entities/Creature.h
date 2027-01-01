@@ -381,10 +381,6 @@ struct CreatureClassLvlStats
 struct CreatureModelInfo
 {
     uint32 modelid;
-    float bounding_radius;
-    float combat_reach;
-    float SpeedWalk;
-    float SpeedRun;
     uint8 gender;
     uint32 modelid_other_gender;                            // The oposite gender for this modelid (male/female)
     uint32 modelid_alternative;                             // An alternative model. Generally same gender(2)
@@ -396,6 +392,16 @@ struct CreatureModelRace
     uint32 racemask;                                        // Races it applies to (and then a player source must exist for selection)
     uint32 creature_entry;                                  // Modelid from creature_template.entry will be selected
     uint32 modelid_racial;                                  // Explicit modelid. Used if creature_template entry is not defined
+};
+
+// Values of a model from CreatureModelData.dbc, shared by all model ids that use it
+struct CreatureModelData
+{
+    uint32 ModelDataId;
+    float BoundingRadius;                                   // at size 1
+    float CombatReach;                                      // at size 1
+    float SpeedWalk;                                        // rate of the base speed, yards per second in the table
+    float SpeedRun;                                         // rate of the base speed, yards per second in the table
 };
 
 struct CreatureConditionalSpawn
@@ -626,6 +632,8 @@ class Creature : public Unit
 
         // SelectLevel set creature bases stats for given level or for default levels stored in db
         void SelectLevel(uint32 forcedLevel = USE_DEFAULT_DATABASE_LEVEL);
+
+        float GetModelScale(uint32 displayId) const override;
         // sets max health and health, then auras and stats do not change max health until the next SelectLevel
         void SetFixedMaxHealth(uint32 maxHealth);
         void LoadEquipment(uint32 equip_entry, bool force = false);

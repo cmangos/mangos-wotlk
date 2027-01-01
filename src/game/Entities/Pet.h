@@ -199,6 +199,7 @@ class Pet : public Creature
         void GivePetLevel(uint32 level);
         void SynchronizeLevelWithOwner();
         void InitStatsForLevel(uint32 petlevel);
+        float GetModelScale(uint32 displayId) const override;
         void InitPetScalingAuras();
         bool HaveInDiet(ItemPrototype const* item) const;
         uint32 GetCurrentFoodBenefitLevel(uint32 itemlevel) const;

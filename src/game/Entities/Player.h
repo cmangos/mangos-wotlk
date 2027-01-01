@@ -2075,6 +2075,8 @@ class Player : public Unit
         void setFactionForRace(uint8 race);
 
         void InitDisplayIds();
+        // players have the same reach with every model
+        float GetModelCombatReach(uint32 /*displayId*/, float /*baseReach*/) const override { return 1.5f; }
 
         bool IsAtGroupRewardDistance(WorldObject const* pRewardSource) const;
         void RewardSinglePlayerAtKill(Unit* pVictim);

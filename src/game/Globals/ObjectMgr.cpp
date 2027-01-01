@@ -593,8 +593,7 @@ void ObjectMgr::LoadCreatureTemplates()
             }
         }
 
-        // used later for scale
-        CreatureDisplayInfoEntry const* displayScaleEntry = nullptr;
+        bool hasValidModel = false;
 
         for (int j = 0; j < MAX_CREATURE_MODEL; ++j)
         {
@@ -606,8 +605,8 @@ void ObjectMgr::LoadCreatureTemplates()
                     sLog.outErrorDb("Creature (Entry: %u) has nonexistent modelid_%d (%u), can crash client", cInfo->Entry, j + 1, cInfo->DisplayId[j]);
                     const_cast<CreatureInfo*>(cInfo)->DisplayId[j] = 0;
                 }
-                else if (!displayScaleEntry)
-                    displayScaleEntry = displayEntry;
+                else
+                    hasValidModel = true;
 
                 CreatureModelInfo const* minfo = sCreatureModelStorage.LookupEntry<CreatureModelInfo>(cInfo->DisplayId[j]);
                 if (!minfo)
@@ -615,7 +614,7 @@ void ObjectMgr::LoadCreatureTemplates()
             }
         }
 
-        if (!displayScaleEntry)
+        if (!hasValidModel)
             sLog.outErrorDb("Creature (Entry: %u) has nonexistent modelid in `ModelId1`/`ModelId2`/ModelId3`/`ModelId4`", cInfo->Entry);
 
         if (!cInfo->MinLevel)
@@ -743,14 +742,9 @@ void ObjectMgr::LoadCreatureTemplates()
                 sLog.outErrorDb("Table `creature_template` have creature (Entry: %u) with `VendorTemplateId(%u)` but not have flag UNIT_NPC_FLAG_VENDOR (%u), vendor items will ignored.", cInfo->Entry, cInfo->VendorTemplateId, UNIT_NPC_FLAG_VENDOR);
         }
 
-        /// if not set custom creature scale then load scale from CreatureDisplayInfo.dbc
+        // the client applies the scale of CreatureDisplayInfo.dbc itself
         if (cInfo->Scale <= 0.0f)
-        {
-            if (displayScaleEntry)
-                const_cast<CreatureInfo*>(cInfo)->Scale = displayScaleEntry->scale;
-            else
-                const_cast<CreatureInfo*>(cInfo)->Scale = DEFAULT_OBJECT_SCALE;
-        }
+            const_cast<CreatureInfo*>(cInfo)->Scale = DEFAULT_OBJECT_SCALE;
 
         if (cInfo->StringID1 && !sScriptMgr.ExistsStringId(cInfo->StringID1))
         {
@@ -1931,9 +1925,33 @@ uint32 ObjectMgr::GetModelForRace(uint32 sourceModelId, uint32 racemask)
     return modelId;
 }
 
+void ObjectMgr::LoadCreatureModelData()
+{
+    sCreatureModelDataStorage.Load();
+
+    for (uint32 i = 1; i < sCreatureModelDataStorage.GetMaxEntry(); ++i)
+    {
+        CreatureModelData const* modelData = sCreatureModelDataStorage.LookupEntry<CreatureModelData>(i);
+        if (!modelData)
+            continue;
+
+        if (!sCreatureModelDataStore.LookupEntry(modelData->ModelDataId))
+            sLog.outErrorDb("Table `creature_model_data` has data for nonexistent ModelDataId (%u).", modelData->ModelDataId);
+
+        // the table has yards per second, creature_template and Unit use the rate of the base speed
+        const_cast<CreatureModelData*>(modelData)->SpeedWalk = modelData->SpeedWalk > 0.0f ? modelData->SpeedWalk / baseMoveSpeed[MOVE_WALK] : 1.0f;
+        const_cast<CreatureModelData*>(modelData)->SpeedRun = modelData->SpeedRun > 0.0f ? modelData->SpeedRun / baseMoveSpeed[MOVE_RUN] : 1.0f;
+    }
+
+    sLog.outString(">> Loaded %u creature model data", sCreatureModelDataStorage.GetRecordCount());
+    sLog.outString();
+}
+
 void ObjectMgr::LoadCreatureModelInfo()
 {
     sCreatureModelStorage.Load();
+
+    std::set<uint32> missingModelData;                      // report every model only once
 
     // post processing
     for (uint32 i = 1; i < sCreatureModelStorage.GetMaxEntry(); ++i)
@@ -1942,8 +1960,11 @@ void ObjectMgr::LoadCreatureModelInfo()
         if (!minfo)
             continue;
 
-        if (!sCreatureDisplayInfoStore.LookupEntry(minfo->modelid))
+        CreatureDisplayInfoEntry const* displayEntry = sCreatureDisplayInfoStore.LookupEntry(minfo->modelid);
+        if (!displayEntry)
             sLog.outErrorDb("Table `creature_model_info` has model for nonexistent model id (%u).", minfo->modelid);
+        else if (!GetCreatureModelData(minfo->modelid) && missingModelData.insert(displayEntry->ModelId).second)
+            sLog.outErrorDb("Table `creature_model_data` has no data for ModelDataId %u, used by model id %u.", displayEntry->ModelId, minfo->modelid);
 
         if (minfo->gender >= MAX_GENDER)
         {
@@ -1998,16 +2019,11 @@ void ObjectMgr::LoadCreatureModelInfo()
             if (minfo->modelid_other_gender != raceEntry->model_m)
                 sLog.outErrorDb("Table `creature_model_info` have wrong other gender model id %u for character race %u female model id %u", minfo->modelid_other_gender, race, raceEntry->model_f);
 
-            if (minfo->bounding_radius <= 0.0f)
+            CreatureModelData const* modelData = GetCreatureModelData(raceEntry->model_f);
+            if (modelData && modelData->BoundingRadius <= 0.0f)
             {
-                sLog.outErrorDb("Table `creature_model_info` have wrong bounding_radius %f for character race %u female model id %u, use %f instead", minfo->bounding_radius, race, raceEntry->model_f, DEFAULT_WORLD_OBJECT_SIZE);
-                const_cast<CreatureModelInfo*>(minfo)->bounding_radius = DEFAULT_WORLD_OBJECT_SIZE;
-            }
-
-            if (minfo->combat_reach != 1.5f)
-            {
-                sLog.outErrorDb("Table `creature_model_info` have wrong combat_reach %f for character race %u female model id %u, expected always 1.5f", minfo->combat_reach, race, raceEntry->model_f);
-                const_cast<CreatureModelInfo*>(minfo)->combat_reach = 1.5f;
+                sLog.outErrorDb("Table `creature_model_data` have wrong BoundingRadius %f for character race %u female model id %u, use %f instead", modelData->BoundingRadius, race, raceEntry->model_f, DEFAULT_WORLD_OBJECT_SIZE);
+                const_cast<CreatureModelData*>(modelData)->BoundingRadius = DEFAULT_WORLD_OBJECT_SIZE;
             }
         }
         else
@@ -2021,16 +2037,11 @@ void ObjectMgr::LoadCreatureModelInfo()
             if (minfo->modelid_other_gender != raceEntry->model_f)
                 sLog.outErrorDb("Table `creature_model_info` have wrong other gender model id %u for character race %u male model id %u", minfo->modelid_other_gender, race, raceEntry->model_m);
 
-            if (minfo->bounding_radius <= 0.0f)
+            CreatureModelData const* modelData = GetCreatureModelData(raceEntry->model_m);
+            if (modelData && modelData->BoundingRadius <= 0.0f)
             {
-                sLog.outErrorDb("Table `creature_model_info` have wrong bounding_radius %f for character race %u male model id %u, use %f instead", minfo->bounding_radius, race, raceEntry->model_f, DEFAULT_WORLD_OBJECT_SIZE);
-                const_cast<CreatureModelInfo*>(minfo)->bounding_radius = DEFAULT_WORLD_OBJECT_SIZE;
-            }
-
-            if (minfo->combat_reach != 1.5f)
-            {
-                sLog.outErrorDb("Table `creature_model_info` have wrong combat_reach %f for character race %u male model id %u, expected always 1.5f", minfo->combat_reach, race, raceEntry->model_m);
-                const_cast<CreatureModelInfo*>(minfo)->combat_reach = 1.5f;
+                sLog.outErrorDb("Table `creature_model_data` have wrong BoundingRadius %f for character race %u male model id %u, use %f instead", modelData->BoundingRadius, race, raceEntry->model_m, DEFAULT_WORLD_OBJECT_SIZE);
+                const_cast<CreatureModelData*>(modelData)->BoundingRadius = DEFAULT_WORLD_OBJECT_SIZE;
             }
         }
         else
@@ -4808,6 +4819,11 @@ Player* ObjectMgr::GetPlayer(const char* name) { return ObjectAccessor::FindPlay
 Player* ObjectMgr::GetPlayer(ObjectGuid guid, bool inWorld /*=true*/) { return ObjectAccessor::FindPlayer(guid, inWorld); }
 CreatureInfo const* ObjectMgr::GetCreatureTemplate(uint32 id) { return sCreatureStorage.LookupEntry<CreatureInfo>(id); }
 CreatureModelInfo const* ObjectMgr::GetCreatureModelInfo(uint32 modelid) { return sCreatureModelStorage.LookupEntry<CreatureModelInfo>(modelid); }
+CreatureModelData const* ObjectMgr::GetCreatureModelData(uint32 modelid)
+{
+    CreatureDisplayInfoEntry const* displayEntry = sCreatureDisplayInfoStore.LookupEntry(modelid);
+    return displayEntry ? sCreatureModelDataStorage.LookupEntry<CreatureModelData>(displayEntry->ModelId) : nullptr;
+}
 EquipmentInfo const* ObjectMgr::GetEquipmentInfo(uint32 entry) { return sEquipmentStorage.LookupEntry<EquipmentInfo>(entry); }
 CreatureDataAddon const* ObjectMgr::GetCreatureAddon(uint32 lowguid) { return sCreatureDataAddonStorage.LookupEntry<CreatureDataAddon>(lowguid); }
 CreatureDataAddon const* ObjectMgr::GetCreatureTemplateAddon(uint32 entry) { return sCreatureInfoAddonStorage.LookupEntry<CreatureDataAddon>(entry); }

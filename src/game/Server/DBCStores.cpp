@@ -27,6 +27,7 @@
 
 #include "DBCfmt.h"
 
+#include <algorithm>
 #include <map>
 
 typedef std::map<uint16, uint32> AreaFlagByAreaID;
@@ -1162,6 +1163,45 @@ uint32 GetCreatureModelRace(uint32 modelId)
             return extraEntry->Race;
     }
     return 0;
+}
+
+float GetCreatureFamilyScale(uint32 familyId, uint32 level)
+{
+    CreatureFamilyEntry const* family = sCreatureFamilyStore.LookupEntry(familyId);
+    if (!family || family->minScale <= 0.0f)
+        return 0.0f;
+
+    if (level >= family->maxScaleLevel)
+        return family->maxScale;
+    if (level <= family->minScaleLevel)
+        return family->minScale;
+
+    float const progress = float(level - family->minScaleLevel) / float(family->maxScaleLevel - family->minScaleLevel);
+    return family->minScale + progress * (family->maxScale - family->minScale);
+}
+
+float GetCreatureModelScale(uint32 displayId, uint32 familyId /*= 0*/, uint32 level /*= 0*/)
+{
+    CreatureDisplayInfoEntry const* displayInfo = sCreatureDisplayInfoStore.LookupEntry(displayId);
+    if (!displayInfo)
+        return 1.0f;
+
+    float scale = displayInfo->scale > 0.0f ? displayInfo->scale : 1.0f;
+
+    // size of the model itself
+    if (CreatureModelDataEntry const* modelData = sCreatureModelDataStore.LookupEntry(displayInfo->ModelId))
+        if (modelData->Scale > 0.0f)
+            scale *= modelData->Scale;
+
+    // NPCs that look like a playable race also have the size of that race
+    if (CreatureDisplayInfoExtraEntry const* extraInfo = sCreatureDisplayInfoExtraStore.LookupEntry(displayInfo->ExtendedDisplayInfoID))
+        if (ChrRacesEntry const* raceInfo = sChrRacesStore.LookupEntry(extraInfo->Race))
+            if (CreatureDisplayInfoEntry const* raceDisplayInfo = sCreatureDisplayInfoStore.LookupEntry(extraInfo->Gender == GENDER_FEMALE ? raceInfo->model_f : raceInfo->model_m))
+                if (raceDisplayInfo->scale > 0.0f)
+                    scale *= raceDisplayInfo->scale;
+
+    // the family size is a lower limit, a model that is bigger by itself keeps its size
+    return std::max(scale, GetCreatureFamilyScale(familyId, level));
 }
 
 // for creatures - mid point, for mounts - spine, for characters - waist line

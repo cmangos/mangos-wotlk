@@ -1337,6 +1337,11 @@ void Creature::SaveToDB(uint32 mapid, uint8 spawnMask, uint32 phaseMask)
     WorldDatabase.CommitTransaction();
 }
 
+float Creature::GetModelScale(uint32 displayId) const
+{
+    return GetCreatureModelScale(displayId, GetCreatureInfo()->Family, GetLevel());
+}
+
 void Creature::SelectLevel(uint32 forcedLevel /*= USE_DEFAULT_DATABASE_LEVEL*/)
 {
     CreatureInfo const* cinfo = GetCreatureInfo();
@@ -1354,6 +1359,9 @@ void Creature::SelectLevel(uint32 forcedLevel /*= USE_DEFAULT_DATABASE_LEVEL*/)
         level = minlevel == maxlevel ? minlevel : urand(minlevel, maxlevel);
 
     SetLevel(level);
+
+    // bounding radius and combat reach depend on the size, the size of beasts on their level
+    UpdateModelData();
 
     //////////////////////////////////////////////////////////////////////////
     // Calculate level dependent stats

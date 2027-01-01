@@ -2307,6 +2307,11 @@ class Unit : public WorldObject
         void SetNativeDisplayId(uint32 modelId) { SetUInt32Value(UNIT_FIELD_NATIVEDISPLAYID, modelId); }
         void RestoreDisplayId();
 
+        // size the client gives to this unit with the given model at scale 1
+        virtual float GetModelScale(uint32 displayId) const;
+        // combat reach at scale 1 with the given model
+        virtual float GetModelCombatReach(uint32 displayId, float baseReach) const { return baseReach * GetModelScale(displayId); }
+
         // at any changes to scale and/or displayId
         void UpdateModelData();
         void SendCollisionHeightUpdate(float height);

@@ -11807,18 +11807,23 @@ void Unit::RestoreDisplayId()
     SetDisplayId(GetNativeDisplayId());
 }
 
+float Unit::GetModelScale(uint32 displayId) const
+{
+    return GetCreatureModelScale(displayId);
+}
+
 void Unit::UpdateModelData()
 {
-    if (CreatureModelInfo const* modelInfo = sObjectMgr.GetCreatureModelInfo(GetDisplayId()))
+    uint32 const displayId = GetDisplayId();
+    if (CreatureModelData const* modelData = sObjectMgr.GetCreatureModelData(displayId))
     {
-        // we expect values in database to be relative to scale = 1.0
-        SetFloatValue(UNIT_FIELD_BOUNDINGRADIUS, GetObjectScale() * modelInfo->bounding_radius);
+        // creature_model_data has the values of the model at size 1, the size is what the client shows
+        SetFloatValue(UNIT_FIELD_BOUNDINGRADIUS, GetObjectScale() * GetModelScale(displayId) * modelData->BoundingRadius);
+        SetFloatValue(UNIT_FIELD_COMBATREACH, GetObjectScale() * GetModelCombatReach(displayId, modelData->CombatReach));
 
-        SetFloatValue(UNIT_FIELD_COMBATREACH, GetObjectScale() * modelInfo->combat_reach);
-
-        SetBaseWalkSpeed(modelInfo->SpeedWalk);
-        SetModelRunSpeed(modelInfo->SpeedRun);
-        SetBaseRunSpeed(modelInfo->SpeedRun, false);
+        SetBaseWalkSpeed(modelData->SpeedWalk);
+        SetModelRunSpeed(modelData->SpeedRun);
+        SetBaseRunSpeed(modelData->SpeedRun, false);
     }
 }
 
